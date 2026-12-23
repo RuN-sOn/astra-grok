@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ASTRA × GROK — Cyber Agent Office v10</title>
+  <title>ASTRA × GROK — Agent Office v12</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #04070e;
       --bg-elev: #090f1b;
-      --panel: rgba(10, 16, 29, 0.86);
-      --panel-2: rgba(17, 26, 46, 0.92);
+      --panel: rgba(10, 16, 29, 0.88);
+      --panel-2: rgba(17, 26, 46, 0.94);
       --line: rgba(56, 189, 248, 0.16);
-      --line-strong: rgba(56, 189, 248, 0.42);
+      --line-strong: rgba(56, 189, 248, 0.45);
       --text: #eef4ff;
       --muted: #7f93b2;
       --green: #22c55e;
@@ -33,16 +33,14 @@
         radial-gradient(ellipse 55% 38% at 88% 0%, rgba(168, 85, 247, 0.12), transparent 65%),
         var(--bg);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      display: flex; flex-direction: column; overflow: hidden;
     }
 
-    /* Slim Top Command Bar */
+    /* Top Command Bar */
     .topbar {
       height: 48px; padding: 0 12px; display: flex; align-items: center;
       justify-content: space-between; gap: 10px;
-      background: rgba(6, 10, 19, 0.92); backdrop-filter: blur(12px);
+      background: rgba(6, 10, 19, 0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line); flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
@@ -61,28 +59,36 @@
     .tag.cyan { color: #67e8f9; border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.1); }
     .tag.purple { color: #e9d5ff; border-color: rgba(168,85,247,0.45); background: rgba(168,85,247,0.16); }
 
-    .nav { display: flex; gap: 2px; background: var(--bg-elev); padding: 2px; border-radius: 8px; border: 1px solid var(--line); }
-    .nav-btn {
-      background: transparent; border: 0; color: var(--muted); padding: 4px 10px;
-      border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
-    }
-    .nav-btn:hover { color: var(--text); }
-    .nav-btn.active { color: #ecfeff; background: rgba(34,211,238,0.16); box-shadow: inset 0 0 0 1px rgba(34,211,238,0.35); }
-
-    .actions { display: flex; align-items: center; gap: 5px; }
+    .actions { display: flex; align-items: center; gap: 6px; }
     button, select, input {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
       border-radius: 6px; font-size: 11px; font-weight: 600; height: 28px; padding: 0 9px;
     }
     button { cursor: pointer; transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease; }
     button:hover { border-color: var(--line-strong); }
-    button.start.is-active { background: rgba(34,197,94,0.24); border-color: #4ade80; color: #dcfce7; box-shadow: 0 0 12px rgba(34,197,94,0.28); }
-    button.stop.is-active { background: rgba(239,68,68,0.24); border-color: #f87171; color: #fee2e2; box-shadow: 0 0 12px rgba(239,68,68,0.25); }
-    button.brief-btn { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.45); color: #e9d5ff; }
-    button.brief-btn:hover { background: rgba(168,85,247,0.28); }
+    button.start.is-active { background: rgba(34,197,94,0.24); border-color: #4ade80; color: #dcfce7; }
+    button.stop.is-active { background: rgba(239,68,68,0.24); border-color: #f87171; color: #fee2e2; }
+
+    /* Dropdown Menus */
+    .dd { position: relative; }
+    .dd-menu {
+      position: absolute; top: calc(100% + 4px); left: 0; min-width: 175px; z-index: 600;
+      background: #091020; border: 1px solid var(--line-strong); border-radius: 9px;
+      padding: 4px; box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .dd-menu[hidden] { display: none; }
+    .dd-item {
+      width: 100%; height: 30px; text-align: left; border: 0; border-radius: 6px;
+      background: transparent; color: var(--text); padding: 0 10px; font-size: 11px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dd-item:hover { background: rgba(34,211,238,0.14); color: #ecfeff; }
+    .dd-item.active { background: rgba(34,211,238,0.2); color: #67e8f9; }
+    .dd-sep { height: 1px; background: var(--line); margin: 3px 4px; }
 
     /* 3-Pane Workspace */
-    .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 214px 1fr 296px; }
+    .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 218px 1fr 296px; }
     @media (max-width: 1060px) {
       html, body { overflow: auto; height: auto; }
       .shell { grid-template-columns: 1fr; }
@@ -91,7 +97,7 @@
 
     /* Left Roster */
     .roster {
-      background: rgba(7, 11, 21, 0.9); border-right: 1px solid var(--line);
+      background: rgba(7, 11, 21, 0.92); border-right: 1px solid var(--line);
       padding: 8px; display: flex; flex-direction: column; gap: 5px; overflow-y: auto;
     }
     .section-hdr {
@@ -104,8 +110,8 @@
       display: flex; align-items: center; gap: 8px;
     }
     .agent-row:hover, .agent-row.active {
-      border-color: rgba(34,211,238,0.5);
-      background: linear-gradient(90deg, rgba(34,211,238,0.12), rgba(168,85,247,0.06));
+      border-color: rgba(34,211,238,0.55);
+      background: linear-gradient(90deg, rgba(34,211,238,0.13), rgba(168,85,247,0.07));
     }
     .sigil {
       width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
@@ -157,7 +163,7 @@
     }
     .chip.active { color: #e0f2fe; border-color: var(--cyan); background: rgba(34,211,238,0.16); }
     canvas#office-canvas {
-      width: 100%; height: 376px; display: block; border-radius: 8px;
+      width: 100%; height: 430px; display: block; border-radius: 8px;
       background: #050912; border: 1px solid rgba(56,189,248,0.18); cursor: pointer;
     }
 
@@ -238,30 +244,46 @@
     <span id="pill-brief" class="tag purple">SYNC 05:00</span>
   </div>
 
-  <nav class="nav" role="tablist">
-    <button class="nav-btn active" data-tab="office">Office</button>
-    <button class="nav-btn" data-tab="market">Market</button>
-    <button class="nav-btn" data-tab="council">Council</button>
-    <button class="nav-btn" data-tab="ledger">Ledger</button>
-  </nav>
-
   <div class="actions">
+    <!-- Views Dropdown -->
+    <div class="dd">
+      <button type="button" id="dd-views-btn">View: <span id="dd-view-label">Office</span> ▾</button>
+      <div class="dd-menu" id="dd-views-menu" hidden>
+        <button type="button" class="dd-item active" data-tab="office">Office Floorplan</button>
+        <button type="button" class="dd-item" data-tab="market">Market Desk</button>
+        <button type="button" class="dd-item" data-tab="research">Research Lab</button>
+        <button type="button" class="dd-item" data-tab="council">Council &amp; Oracle</button>
+        <button type="button" class="dd-item" data-tab="ledger">Execution Ledger</button>
+      </div>
+    </div>
+
+    <!-- Tools Dropdown -->
+    <div class="dd">
+      <button type="button" id="dd-tools-btn">Tools ▾</button>
+      <div class="dd-menu" id="dd-tools-menu" hidden>
+        <button type="button" class="dd-item" data-action="brief">Briefing Huddle Now</button>
+        <button type="button" class="dd-item" data-action="research">Run Edge Scan</button>
+        <button type="button" class="dd-item" data-action="scout">Scan Alpha Scout</button>
+        <div class="dd-sep"></div>
+        <button type="button" class="dd-item" data-action="csv">Export Ledger CSV</button>
+        <button type="button" class="dd-item" data-action="reset">Reset $100 Balance</button>
+      </div>
+    </div>
+
     <select id="sel-market" aria-label="Market">
       <option value="crypto">Crypto</option>
       <option value="stocks">Stocks</option>
     </select>
-    <button id="btn-brief" class="brief-btn" title="Call all agents to Briefing Room">Briefing</button>
     <button id="btn-start" class="start">START</button>
     <button id="btn-stop" class="stop is-active">STOP</button>
     <button id="btn-tick">Tick</button>
-    <button id="btn-csv">CSV</button>
   </div>
 </header>
 
 <div class="shell">
   <!-- LEFT ROSTER -->
   <aside class="roster">
-    <div class="section-hdr"><span>Cyber Roster</span><span id="roster-count">8</span></div>
+    <div class="section-hdr"><span>Agent Suites</span><span id="roster-count">8</span></div>
     <div id="roster-list" style="display:flex;flex-direction:column;gap:4px;"></div>
 
     <div class="cfg-box">
@@ -286,12 +308,16 @@
     <section id="view-office" class="office-panel">
       <div class="office-bar">
         <div class="zone-chips" id="zone-chips">
-          <button type="button" class="chip active" data-zone="all">All Zones</button>
+          <button type="button" class="chip active" data-zone="all">All Offices</button>
           <button type="button" class="chip" data-zone="briefing">Briefing</button>
-          <button type="button" class="chip" data-zone="command">Command</button>
+          <button type="button" class="chip" data-zone="oracle">Oracle</button>
           <button type="button" class="chip" data-zone="council">Council</button>
-          <button type="button" class="chip" data-zone="exec">Scout & Exec</button>
-          <button type="button" class="chip" data-zone="vault">Vault</button>
+          <button type="button" class="chip" data-zone="research">Research</button>
+          <button type="button" class="chip" data-zone="scout">Scout</button>
+          <button type="button" class="chip" data-zone="exec">Executor</button>
+          <button type="button" class="chip" data-zone="governor">Governor</button>
+          <button type="button" class="chip" data-zone="data">Data</button>
+          <button type="button" class="chip" data-zone="treasury">Treasury</button>
         </div>
         <span id="brief-banner" class="muted" style="font-size:10px;">Next Briefing Room huddle in 05:00</span>
       </div>
@@ -299,14 +325,14 @@
 
       <div class="strip-grid">
         <div class="panel" style="padding:8px 10px;">
-          <div class="panel-hdr"><h3>Live Positions & Quotes</h3><span id="sync-label" class="muted" style="font-size:10px;">Idle</span></div>
+          <div class="panel-hdr"><h3>Live Positions &amp; Quotes</h3><span id="sync-label" class="muted" style="font-size:10px;">Idle</span></div>
           <table>
             <thead><tr><th>Asset</th><th>Price</th><th>Qty</th><th>PnL</th><th>SL / TP</th></tr></thead>
             <tbody id="office-prices"></tbody>
           </table>
         </div>
         <div class="panel" style="padding:8px 10px;">
-          <div class="panel-hdr"><h3>Research Agent — Edge Finds</h3><button type="button" id="btn-research-mini" style="height:22px;padding:0 7px;font-size:10px;">Research</button></div>
+          <div class="panel-hdr"><h3>Research Agent — Edge Finds</h3><button type="button" data-action="research" style="height:22px;padding:0 7px;font-size:10px;">Scan</button></div>
           <div id="office-research" style="display:flex;flex-direction:column;gap:5px;"></div>
         </div>
       </div>
@@ -314,20 +340,22 @@
 
     <!-- MARKET TAB -->
     <section id="view-market" class="panel" hidden>
-      <div class="panel-hdr"><h2>Market Desk & Open Positions</h2><span id="mkt-session-note" class="muted" style="font-size:11px;"></span></div>
+      <div class="panel-hdr"><h2>Market Desk &amp; Open Positions</h2><span id="mkt-session-note" class="muted" style="font-size:11px;"></span></div>
       <table>
         <thead><tr><th>Asset</th><th>Price</th><th>Qty</th><th>Entry</th><th>Open PnL</th><th>SL / TP</th></tr></thead>
         <tbody id="market-prices"></tbody>
       </table>
-
-      <div class="panel-hdr" style="margin-top:14px;"><h3>Research Agent — Statistical & Cost Advantages</h3><button type="button" id="btn-research">Run Edge Scan</button></div>
-      <div id="market-research" class="council-grid" style="margin-bottom:14px;"></div>
-
-      <div class="panel-hdr"><h3>Alpha Scout — Candidate Watchlist</h3><button type="button" id="btn-scan">Run Scout Scan</button></div>
+      <div class="panel-hdr" style="margin-top:14px;"><h3>Alpha Scout — Candidate Watchlist</h3><button type="button" data-action="scout">Run Scout Scan</button></div>
       <table>
         <thead><tr><th>Ticker</th><th>Thesis</th><th>Score</th><th>RSI</th><th>Edge</th><th>Action</th></tr></thead>
         <tbody id="market-scout"></tbody>
       </table>
+    </section>
+
+    <!-- RESEARCH TAB -->
+    <section id="view-research" class="panel" hidden>
+      <div class="panel-hdr"><h2>Research Agent — Advantage &amp; Microstructure Lab</h2><button type="button" data-action="research">Run Edge Scan</button></div>
+      <div id="research-grid" class="council-grid"></div>
     </section>
 
     <!-- COUNCIL TAB -->
@@ -340,13 +368,13 @@
         <div id="oracle-quote" style="margin-top:4px;color:#e2e8f0;">“Be patient. Wait for fat pitches inside your circle of competence.”</div>
       </div>
       <div id="council-grid" class="council-grid"></div>
-      <div class="panel-hdr" style="margin-top:12px;"><h3>Recent Briefing Room Logs</h3></div>
+      <div class="panel-hdr" style="margin-top:12px;"><h3>Recent Briefing Room Huddles</h3></div>
       <div id="briefing-log" style="display:flex;flex-direction:column;gap:5px;font-size:11px;"></div>
     </section>
 
     <!-- LEDGER TAB -->
     <section id="view-ledger" class="panel" hidden>
-      <div class="panel-hdr"><h2>Execution Ledger</h2><button type="button" id="btn-reset">Reset $100</button></div>
+      <div class="panel-hdr"><h2>Execution Ledger</h2><button type="button" data-action="reset">Reset $100</button></div>
       <table>
         <thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Fill</th><th>Fee</th><th>PnL</th><th>Reason</th></tr></thead>
         <tbody id="ledger-body"></tbody>
@@ -356,7 +384,7 @@
 
   <!-- RIGHT TELEMETRY CONSOLE -->
   <aside class="console">
-    <div class="console-hdr"><span>>_ TELEMETRY</span><span id="term-clock">00:00:00</span></div>
+    <div class="console-hdr"><span>&gt;_ TELEMETRY</span><span id="term-clock">00:00:00</span></div>
     <div id="term-log" class="console-log"></div>
     <form id="term-form" class="console-form">
       <input id="term-input" type="text" placeholder="help|start|stop|tick|brief|research|scan|clear" autocomplete="off" />
@@ -383,10 +411,9 @@
 const POLICY = {
   startingBalance: 100, stopLossPct: 0.03, takeProfitPct: 0.05,
   maxTradePct: 0.05, maxExposurePct: 0.25, maxOpenPositions: 3,
-  dailyDrawdownLimitPct: 0.05, cooldownMs: 12 * 60 * 1000,
   vetoDedupeMs: 60000,
-  briefingIntervalMs: 5 * 60 * 1000,   // 5-min Briefing Room sync
-  briefingDurationMs: 12 * 1000        // Agents gather in Briefing Room for 12s
+  briefingIntervalMs: 5 * 60 * 1000,
+  briefingDurationMs: 12 * 1000
 };
 
 const US_HOLIDAYS = new Set([
@@ -397,12 +424,638 @@ const US_HOLIDAYS = new Set([
 ]);
 const US_EARLY_CLOSE = new Set(["2026-11-27","2026-12-24","2027-11-26"]);
 
+// Every agent has its own furnished room/office space + a Briefing Room seat
+const OFFICES = [
+  { id: "briefing", label: "BRIEFING ROOM (5M SYNC)", x: 0.02, y: 0.04, w: 0.34, h: 0.42, stroke: "#e879f9", fill: "rgba(232,121,249,0.07)", rug: "rgba(232,121,249,0.14)" },
+  { id: "oracle",   label: "ORACLE PENTHOUSE",        x: 0.38, y: 0.04, w: 0.30, h: 0.29, stroke: "#c084fc", fill: "rgba(192,132,252,0.06)", rug: "rgba(192,132,252,0.12)" },
+  { id: "council",  label: "COUNCIL BOARDROOM",       x: 0.70, y: 0.04, w: 0.28, h: 0.29, stroke: "#818cf8", fill: "rgba(129,140,248,0.06)", rug: "rgba(129,140,248,0.12)" },
+  { id: "research", label: "RESEARCH LAB",            x: 0.38, y: 0.36, w: 0.30, h: 0.29, stroke: "#10b981", fill: "rgba(16,185,129,0.06)", rug: "rgba(16,185,129,0.12)" },
+  { id: "scout",    label: "ALPHA SCOUT BAY",         x: 0.70, y: 0.36, w: 0.28, h: 0.29, stroke: "#22d3ee", fill: "rgba(34,211,238,0.06)", rug: "rgba(34,211,238,0.12)" },
+  { id: "exec",     label: "EXECUTION DESK",          x: 0.02, y: 0.50, w: 0.34, h: 0.46, stroke: "#4ade80", fill: "rgba(74,222,128,0.05)", rug: "rgba(74,222,128,0.11)" },
+  { id: "governor", label: "GOVERNOR VAULT",          x: 0.38, y: 0.68, w: 0.20, h: 0.28, stroke: "#f59e0b", fill: "rgba(245,158,11,0.06)", rug: "rgba(245,158,11,0.12)" },
+  { id: "data",     label: "DATA CORE",               x: 0.60, y: 0.68, w: 0.19, h: 0.28, stroke: "#38bdf8", fill: "rgba(56,189,248,0.06)", rug: "rgba(56,189,248,0.12)" },
+  { id: "treasury", label: "TREASURY LOUNGE",         x: 0.81, y: 0.68, w: 0.17, h: 0.28, stroke: "#fb7185", fill: "rgba(251,113,133,0.06)", rug: "rgba(251,113,133,0.12)" }
+];
+
 const AGENTS = [
-  { id: "oracle",     code: "OR", name: "Oracle",    role: "Advisor",    zone: "council",  color: "#c084fc", homeX: 0.84, homeY: 0.24, status: "planning", desc: "Buffett-inspired advisor scoring margin of safety, patience, and fee drag." },
-  { id: "council",    code: "CN", name: "Council",   role: "6 Desks",    zone: "council",  color: "#818cf8", homeX: 0.50, homeY: 0.25, status: "planning", desc: "Broker Legends Council synthesizing Apex Prime, Satoshi Desk, Macro, FX, Quant, and Bond desks." },
-  { id: "researcher", code: "RS", name: "Research",  role: "Edge Lab",   zone: "exec",     color: "#10b981", homeX: 0.11, homeY: 0.62, status: "research", desc: "Dedicated advantage-finder scanning fee-drag ratios, momentum leadership, and spread compression." },
-  { id: "alphaScout", code: "SC", name: "Scout",     role: "Hunter",     zone: "exec",     color: "#22d3ee", homeX: 0.24, homeY: 0.62, status: "scanning", desc: "Ranks candidate equities by RSI sweet spot, trend alignment, and fee-adjusted edge." },
-  { id: "executor",   code: "EX", name: "Executor",  role: "Idempotent", zone: "exec",     color: "#4ade80", homeX: 0.37, homeY: 0.62, status: "idle",     desc: "Executes fills with idempotency keys, slippage, 3% SL, 5% TP, and duplicate locks." },
-  { id: "governor",   code: "GV", name: "Governor",  role: "Hard Lock",  zone: "command",  color: "#f59e0b", homeX: 0.64, homeY: 0.68, status: "working",  desc: "Non-disableable safety lock enforcing 5% trade cap, 25% exposure, 3 positions, and -5% kill-switch." },
-  { id: "dataBot",    code: "DT", name: "Data Feed", role: "Clock/API",  zone: "command",  color: "#38bdf8", homeX: 0.85, homeY: 0.68, status: "working",  desc: "Validates spreads, streams live/tick quotes, and enforces NYSE/Nasdaq session rules." },
-  { id: "treasury",   code: "TR", name: "Treasury",  role: "Runway",     zone: "vault",    color: "#fb7185", homeX: 0.14, homeY: 0
+  { id: "oracle",     code: "OR", name: "Oracle",    role: "Advisor",    zone: "oracle",   color: "#c084fc", hair: "#e9d5ff", homeX: 0.53, homeY: 0.21, status: "planning", desc: "Buffett-inspired chief advisor scoring margin of safety, patience, and fee drag." },
+  { id: "council",    code: "CN", name: "Council",   role: "6 Desks",    zone: "council",  color: "#818cf8", hair: "#c7d2fe", homeX: 0.84, homeY: 0.21, status: "planning", desc: "Broker Legends Council synthesizing Apex Prime, Satoshi Desk, Macro, FX, Quant, and Bond desks." },
+  { id: "researcher", code: "RS", name: "Research",  role: "Edge Lab",   zone: "research", color: "#10b981", hair: "#6ee7b7", homeX: 0.53, homeY: 0.53, status: "research", desc: "Dedicated advantage-finder scanning fee-drag ratios, momentum leadership, and spread compression." },
+  { id: "alphaScout", code: "SC", name: "Scout",     role: "Hunter",     zone: "scout",    color: "#22d3ee", hair: "#a5f3fc", homeX: 0.84, homeY: 0.53, status: "scanning", desc: "Ranks candidate equities by RSI sweet spot, trend alignment, and fee-adjusted edge." },
+  { id: "executor",   code: "EX", name: "Executor",  role: "Idempotent", zone: "exec",     color: "#4ade80", hair: "#bbf7d0", homeX: 0.19, homeY: 0.76, status: "idle",     desc: "Executes fills with idempotency keys, slippage, 3% SL, 5% TP, and duplicate locks." },
+  { id: "governor",   code: "GV", name: "Governor",  role: "Hard Lock",  zone: "governor", color: "#f59e0b", hair: "#fde68a", homeX: 0.48, homeY: 0.84, status: "working",  desc: "Non-disableable safety lock enforcing 5% trade cap, 25% exposure, 3 positions, and -5% kill-switch." },
+  { id: "dataBot",    code: "DT", name: "Data Feed", role: "Clock/API",  zone: "data",     color: "#38bdf8", hair: "#bae6fd", homeX: 0.695,homeY: 0.84, status: "working",  desc: "Validates spreads, streams live/tick quotes, and enforces NYSE/Nasdaq session rules." },
+  { id: "treasury",   code: "TR", name: "Treasury",  role: "Runway",     zone: "treasury", color: "#fb7185", hair: "#fecdd3", homeX: 0.895,homeY: 0.84, status: "idle",     desc: "Tracks $0.25/day operating burn and 40% winning-profit skimming for survival." }
+];
+
+AGENTS.forEach((a, i) => {
+  a.x = a.homeX; a.y = a.homeY;
+  const col = i % 4, row = Math.floor(i / 4);
+  a.briefX = 0.08 + col * 0.073;
+  a.briefY = 0.22 + row * 0.14;
+});
+
+const KPI_SPECS = {
+  equity:   { tag: "KPI",      title: "Equity",           desc: "Real-time portfolio value: available cash plus mark-to-market open positions.", code: "Equity = Cash + Σ(Qty × Price)" },
+  cash:     { tag: "KPI",      title: "Cash",             desc: "Uninvested buying power with zero leverage.", code: "Cash − Notional − Fee (on BUY)" },
+  reserve:  { tag: "VAULT",    title: "Treasury Reserve", desc: "Survival fund covering simulated daily burn; replenished by winning trades.", code: "Runway = Reserve ÷ $0.25/day" },
+  drawdown: { tag: "RISK",     title: "Max Drawdown",     desc: "Peak-to-trough drop. Daily drawdown at -5% triggers the kill-switch.", code: "(Peak − Equity) ÷ Peak × 100" },
+  vetoes:   { tag: "GOVERNOR", title: "Governor Vetoes",  desc: "Proposed trades blocked by hard risk limits (deduplicated within 60s).", code: "5% trade • 25% exposure • 3 max pos" },
+  briefing: { tag: "SYNC",     title: "Briefing Sync",    desc: "All 8 characters walk into the Briefing Room every 5 minutes to compare signals and lock a consensus bias.", code: "Interval: 5 min • Duration: 12 sec" }
+};
+
+const SCOUT_POOL = [
+  { sym: "NVDA", thesis: "AI Compute Trend",  baseRsi: 57, edge: 2.4 },
+  { sym: "MSFT", thesis: "Enterprise Cloud",  baseRsi: 52, edge: 1.7 },
+  { sym: "AVGO", thesis: "Semi Breakout",     baseRsi: 55, edge: 2.2 },
+  { sym: "AMZN", thesis: "Margin Pullback",   baseRsi: 47, edge: 1.9 },
+  { sym: "META", thesis: "Ad-Tech Momentum",  baseRsi: 54, edge: 2.0 },
+  { sym: "AMD",  thesis: "High-Beta Rebound", baseRsi: 44, edge: 2.5 }
+];
+
+const MARKETS = {
+  crypto: { key: "astra_v12_crypto", label: "CRYPTO", fee: 0.001, slipBps: 8, assets: [{ id: "bitcoin", symbol: "BTC", base: 92000 }, { id: "ethereum", symbol: "ETH", base: 3300 }, { id: "solana", symbol: "SOL", base: 195 }] },
+  stocks: { key: "astra_v12_stocks", label: "STOCKS", fee: 0.0005, slipBps: 5, assets: [{ symbol: "SPY", base: 595 }, { symbol: "AAPL", base: 248 }, { symbol: "NVDA", base: 138 }] }
+};
+
+function freshStore(m) {
+  const history = {}; MARKETS[m].assets.forEach(a => history[a.symbol] = [a.base]);
+  return {
+    running: false, finnhubKey: "", autoMarketOpen: true,
+    cash: POLICY.startingBalance, equity: POLICY.startingBalance, peakEquity: POLICY.startingBalance,
+    treasuryReserve: 5.0, positions: {}, ledger: [], vetoes: [],
+    history, telemetry: {}, scout: [], researchEdges: [], briefingHistory: []
+  };
+}
+function loadStore(m) {
+  try { const raw = JSON.parse(localStorage.getItem(MARKETS[m].key)); return raw ? { ...freshStore(m), ...raw } : freshStore(m); }
+  catch { return freshStore(m); }
+}
+
+const stores = { crypto: loadStore("crypto"), stocks: loadStore("stocks") };
+const inFlight = new Set();
+let activeMarket = "crypto", activeTab = "office", activeZone = "all", selectedAgent = "researcher";
+let loopTimer = null;
+let briefingActiveUntil = 0;
+let nextBriefingTs = Date.now() + POLICY.briefingIntervalMs;
+
+const VIEW_LABELS = {
+  office: "Office", market: "Market", research: "Research", council: "Council", ledger: "Ledger"
+};
+
+function save(m) { try { localStorage.setItem(MARKETS[m].key, JSON.stringify(stores[m])); } catch {} }
+function logLine(msg, cls = "") {
+  const el = document.getElementById("term-log");
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="t-ts">${new Date().toLocaleTimeString()}</span><span class="${cls}">${msg}</span>`;
+  el.appendChild(d);
+  while (el.children.length > 140) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+function getUsSession() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+    weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const dateKey = `${map.year}-${map.month}-${map.day}`;
+  const mins = Number(map.hour) * 60 + Number(map.minute);
+  const closeMins = US_EARLY_CLOSE.has(dateKey) ? 780 : 960;
+  const open = !["Sat","Sun"].includes(map.weekday) && !US_HOLIDAYS.has(dateKey) && mins >= 570 && mins < closeMins;
+  return { state: open ? "OPEN" : "CLOSED", key: `${dateKey}-${closeMins}` };
+}
+function lastPx(m, sym) { const h = stores[m].history[sym] || [100]; return h[h.length - 1]; }
+function ema(vals, p) { const k = 2 / (p + 1); let v = vals[0]; for (let i = 1; i < vals.length; i++) v = vals[i] * k + v * (1 - k); return v; }
+function fmtCountdown(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/* ---------- RESEARCH AGENT ---------- */
+function runResearchScan(m = activeMarket) {
+  const cfg = MARKETS[m], st = stores[m];
+  const rtCostPct = (cfg.fee * 2 + (cfg.slipBps * 2) / 10000) * 100;
+  const metrics = cfg.assets.map(a => {
+    const h = st.history[a.symbol] || [a.base];
+    const px = h[h.length - 1];
+    const e9 = ema(h.slice(-18), 9), e21 = ema(h.slice(-28), 21);
+    const spreadPct = Math.abs(e9 - e21) / Math.max(0.01, e21) * 100;
+    const rsi = Math.min(90, Math.max(10, 50 + ((px - e21) / Math.max(0.01, e21)) * 900));
+    const edgeRatio = +(spreadPct / Math.max(0.01, rtCostPct)).toFixed(2);
+    return { sym: a.symbol, spreadPct, rsi, edgeRatio };
+  }).sort((a, b) => b.edgeRatio - a.edgeRatio);
+
+  const leader = metrics[0];
+  const oversold = [...metrics].sort((a, b) => a.rsi - b.rsi)[0];
+  st.researchEdges = [
+    { title: `Fee-Drag Leader: ${leader.sym}`, detail: `EMA spread ${leader.spreadPct.toFixed(2)}% vs ${rtCostPct.toFixed(2)}% round-trip cost (${leader.edgeRatio}x edge).`, score: leader.edgeRatio >= 1.5 ? "HIGH EDGE" : "THIN EDGE" },
+    { title: `Pullback Watch: ${oversold.sym}`, detail: `Lowest RSI at ${oversold.rsi.toFixed(1)} — mean-reversion watch if trend holds.`, score: oversold.rsi < 45 ? "REVERSION" : "NEUTRAL" },
+    { title: "Execution Discipline", detail: `5-min Briefing sync locks consensus before scaling past ${rtCostPct.toFixed(2)}% friction.`, score: "ACTIVE" }
+  ];
+  logLine(`Research edge scan: ${leader.sym} ${leader.edgeRatio}x vs ${rtCostPct.toFixed(2)}% cost`, "t-res");
+  save(m);
+  render();
+}
+
+/* ---------- BRIEFING ROOM SYNC ---------- */
+function triggerBriefingHuddle(reason = "SCHEDULED") {
+  briefingActiveUntil = Date.now() + POLICY.briefingDurationMs;
+  nextBriefingTs = Date.now() + POLICY.briefingIntervalMs;
+  runResearchScan(activeMarket);
+
+  const st = stores[activeMarket];
+  const votes = Object.values(st.telemetry.council || {});
+  const bullish = votes.filter(v => ["BUY", "CLEAR", "STRONG"].includes(v.vote)).length;
+  const consensus = bullish >= 3 ? "BULLISH_SYNC" : st.vetoes.length > 0 ? "DEFENSIVE_LOCK" : "NEUTRAL_HOLD";
+  const topEdge = st.researchEdges[0]?.title || "Monitoring";
+
+  st.briefingHistory.unshift({ ts: Date.now(), reason, consensus, note: `${bullish}/${votes.length || 6} aligned • ${topEdge}` });
+  st.briefingHistory = st.briefingHistory.slice(0, 12);
+
+  AGENTS.forEach(a => a.status = "briefing");
+  logLine(`BRIEFING ROOM (${reason}): ${consensus} — ${topEdge}`, "t-brief");
+  save(activeMarket);
+  render();
+
+  setTimeout(() => {
+    if (Date.now() >= briefingActiveUntil) {
+      AGENTS.forEach(a => {
+        if (a.id === "researcher") a.status = "research";
+        else if (a.id === "alphaScout") a.status = "scanning";
+        else if (a.id === "governor" || a.id === "dataBot") a.status = "working";
+        else if (a.id === "oracle" || a.id === "council") a.status = "planning";
+        else a.status = "idle";
+      });
+      render();
+    }
+  }, POLICY.briefingDurationMs + 150);
+}
+
+function runScout() {
+  const open = getUsSession().state === "OPEN";
+  stores.stocks.scout = SCOUT_POOL.map(item => {
+    const rsi = Math.max(25, Math.min(78, +(item.baseRsi + (Math.random() - 0.5) * 8).toFixed(1)));
+    const score = Math.min(99, Math.max(25, Math.round((rsi >= 42 && rsi <= 63 ? 30 : 14) + item.edge * 16 + (open ? 20 : 8))));
+    return { ...item, rsi, score };
+  }).sort((a, b) => b.score - a.score);
+  save("stocks");
+  logLine(`Scout ranked ${stores.stocks.scout.length} stocks (top ${stores.stocks.scout[0].sym} ${stores.stocks.scout[0].score})`, "t-info");
+  render();
+}
+
+async function fetchSnaps(m) {
+  const cfg = MARKETS[m], st = stores[m];
+  if (m === "stocks") {
+    if (getUsSession().state !== "OPEN") {
+      return cfg.assets.map(a => ({ symbol: a.symbol, price: lastPx(m, a.symbol), closed: true }));
+    }
+    if ((st.finnhubKey || "").trim()) {
+      try {
+        return await Promise.all(cfg.assets.map(async a => {
+          const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${a.symbol}&token=${encodeURIComponent(st.finnhubKey.trim())}`);
+          const q = await r.json();
+          return { symbol: a.symbol, price: Number(q.c) || lastPx(m, a.symbol), closed: false };
+        }));
+      } catch {}
+    }
+  }
+  return cfg.assets.map(a => {
+    const prev = lastPx(m, a.symbol);
+    const drift = (Math.random() - 0.498) * (m === "crypto" ? 0.002 : 0.0014);
+    return { symbol: a.symbol, price: +(prev * (1 + drift)).toFixed(2), closed: false };
+  });
+}
+
+function runTick(m, snaps) {
+  if (inFlight.has(m)) return;
+  inFlight.add(m);
+  try {
+    const cfg = MARKETS[m], st = stores[m];
+    const canEnter = m === "crypto" || getUsSession().state === "OPEN";
+    const bucket = Math.floor(Date.now() / 30000);
+
+    snaps.forEach(s => {
+      if (!s.closed) {
+        const h = st.history[s.symbol] || [];
+        h.push(s.price); if (h.length > 60) h.shift(); st.history[s.symbol] = h;
+      }
+    });
+
+    if (!canEnter) { logLine(`[${cfg.label}] Session closed — no off-hours simulation.`, "t-warn"); render(); return; }
+
+    for (const s of snaps) {
+      const sym = s.symbol.toUpperCase();
+      const h = st.history[sym];
+      const e9 = ema(h.slice(-20), 9), e21 = ema(h.slice(-30), 21);
+      const rsi = Math.min(90, Math.max(10, 50 + ((s.price - e21) / Math.max(0.01, e21)) * 900));
+      const trendUp = e9 >= e21;
+      const openPos = Object.values(st.positions);
+      const openNotional = openPos.reduce((a, p) => a + p.notional, 0);
+
+      st.telemetry.oracle = { score: rsi > 68 ? 52 : 76, stance: rsi > 68 ? "HOLD_CASH" : "PATIENT_BUY", advice: rsi > 68 ? "Be fearful when others are greedy." : "Wait for fat pitches inside your circle of competence." };
+      st.telemetry.council = {
+        apexPrime: { name: "Apex Prime", vote: trendUp && rsi < 70 ? "BUY" : "HOLD" },
+        satoshiDesk: { name: "Satoshi Desk", vote: m === "crypto" && trendUp ? "BUY" : "HOLD" },
+        vanguardMacro: { name: "Vanguard Macro", vote: trendUp ? "BUY" : "DEFENSIVE" },
+        ironcladFx: { name: "Ironclad FX", vote: rsi > 72 ? "TRIM" : rsi < 38 ? "BUY" : "NEUTRAL" },
+        alphaPulse: { name: "Alpha Pulse", vote: Math.abs(e9 - e21) / e21 > 0.002 ? "CLEAR" : "FEE_DRAG" },
+        fortressBond: { name: "Fortress Bond", vote: st.cash / st.equity >= 0.75 ? "STRONG" : "CONSERVE" }
+      };
+
+      if (!trendUp) continue;
+      let veto = null;
+      if (st.positions[sym]) veto = "ALREADY_OPEN";
+      else if (openPos.length >= POLICY.maxOpenPositions) veto = "MAX_POSITIONS";
+      else if (openNotional >= st.equity * POLICY.maxExposurePct) veto = "MAX_EXPOSURE_25%";
+
+      if (veto) {
+        const sig = `${m}:${sym}:${veto}`;
+        const prev = st.vetoes[0];
+        if (prev && prev.sig === sig && Date.now() - prev.ts <= POLICY.vetoDedupeMs) prev.count++;
+        else st.vetoes.unshift({ sig, sym, code: veto, count: 1, ts: Date.now() });
+        logLine(`VETO ${sym} (${veto})`, "t-err");
+        continue;
+      }
+
+      const idemKey = `${m}:${sym}:BUY:${bucket}`;
+      if (st.ledger.some(r => r.idemKey === idemKey)) continue;
+      const cap = Math.min(st.cash, st.equity * POLICY.maxTradePct);
+      if (cap < 2) continue;
+      const fill = s.price * (1 + cfg.slipBps / 10000);
+      const fee = cap * cfg.fee;
+      st.cash -= cap + fee;
+      st.positions[sym] = { sym, qty: cap / fill, entry: fill, notional: cap, sl: fill * 0.97, tp: fill * 1.05 };
+      st.ledger.unshift({ ts: Date.now(), sym, side: "BUY", fill, fee, pnl: -fee, reason: "GOV_APPROVED", idemKey });
+      logLine(`FILL BUY ${sym} @ $${fill.toFixed(2)}`, "t-ok");
+    }
+
+    const openVal = Object.values(st.positions).reduce((a, p) => a + p.qty * lastPx(m, p.sym), 0);
+    st.equity = st.cash + openVal;
+    st.peakEquity = Math.max(st.peakEquity, st.equity);
+    runResearchScan(m);
+    save(m);
+    render();
+  } finally {
+    inFlight.delete(m);
+  }
+}
+
+/* ---------- FURNISHED OFFICE FLOORPLAN + CHARACTER SPRITES ---------- */
+function drawOffice() {
+  const canvas = document.getElementById("office-canvas");
+  if (!canvas || activeTab !== "office") return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+  const t = performance.now() / 1000;
+  const inBriefing = Date.now() < briefingActiveUntil;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Architectural grid
+  ctx.strokeStyle = "rgba(34,211,238,0.038)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Furnished Rooms
+  OFFICES.forEach(r => {
+    const dimmed = activeZone !== "all" && activeZone !== r.id && !(inBriefing && r.id === "briefing");
+    const x = r.x * w, y = r.y * h, rw = r.w * w, rh = r.h * h;
+    ctx.save();
+    ctx.globalAlpha = dimmed ? 0.22 : 1;
+
+    // Room floor & walls
+    ctx.fillStyle = (inBriefing && r.id === "briefing") ? "rgba(232,121,249,0.16)" : r.fill;
+    ctx.beginPath(); ctx.roundRect(x, y, rw, rh, 7); ctx.fill();
+    ctx.strokeStyle = (inBriefing && r.id === "briefing") ? "#e879f9" : r.stroke;
+    ctx.lineWidth = (inBriefing && r.id === "briefing") ? 2 : 1.25;
+    ctx.stroke();
+
+    // Rug / mat
+    ctx.fillStyle = r.rug;
+    ctx.beginPath(); ctx.roundRect(x + rw * 0.14, y + rh * 0.34, rw * 0.72, rh * 0.52, 6); ctx.fill();
+
+    // Room furniture props
+    if (r.id === "briefing") {
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(x + rw * 0.22, y + rh * 0.44, rw * 0.56, rh * 0.16);
+      ctx.strokeStyle = "#e879f9"; ctx.strokeRect(x + rw * 0.22, y + rh * 0.44, rw * 0.56, rh * 0.16);
+    } else {
+      // Desk & dual monitor strip
+      ctx.fillStyle = "#162033"; ctx.fillRect(x + rw * 0.2, y + rh * 0.32, rw * 0.6, 10);
+      ctx.fillStyle = r.stroke;
+      ctx.fillRect(x + rw * 0.28, y + rh * 0.22, 16, 8);
+      ctx.fillRect(x + rw * 0.56, y + rh * 0.22, 16, 8);
+    }
+
+    // Room nameplate
+    ctx.fillStyle = (inBriefing && r.id === "briefing") ? "#f5d0fe" : "#94a3b8";
+    ctx.font = "700 8.5px ui-monospace, monospace";
+    ctx.fillText(r.label, x + 8, y + 13);
+    ctx.restore();
+  });
+
+  // Character Sprites
+  AGENTS.forEach((a, i) => {
+    const tx = inBriefing ? a.briefX : a.homeX;
+    const ty = inBriefing ? a.briefY : a.homeY;
+    a.x += (tx - a.x) * 0.08;
+    a.y += (ty - a.y) * 0.08;
+
+    const dimmed = activeZone !== "all" && activeZone !== a.zone && !inBriefing;
+    const working = a.status === "working" || a.status === "scanning" || a.status === "research";
+    const bob = Math.sin(t * (working ? 5.5 : 2) + i) * (working ? 2 : 0.9);
+    const x = a.x * w, y = a.y * h + bob;
+
+    ctx.save();
+    ctx.globalAlpha = dimmed ? 0.22 : 1;
+
+    // Shadow ring
+    ctx.strokeStyle = inBriefing ? "#e879f9" : a.color;
+    ctx.lineWidth = a.id === selectedAgent ? 2.2 : 1.1;
+    ctx.beginPath(); ctx.ellipse(x, y + 17, 15, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // Legs
+    const stride = working ? Math.sin(t * 7 + i) * 2.2 : 0;
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x - 4, y + 7); ctx.lineTo(x - 4 - stride, y + 16);
+    ctx.moveTo(x + 4, y + 7); ctx.lineTo(x + 4 + stride, y + 16); ctx.stroke();
+
+    // Torso jacket
+    ctx.fillStyle = "#0b1324";
+    ctx.beginPath(); ctx.roundRect(x - 9, y - 6, 18, 15, 4); ctx.fill();
+    ctx.strokeStyle = a.color; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Animated arms
+    const armLift = working ? Math.cos(t * 8 + i) * 3 : 0;
+    ctx.strokeStyle = a.color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 3); ctx.lineTo(x - 13, y + 3 + armLift);
+    ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 13, y + 3 - armLift); ctx.stroke();
+
+    // Head + hair/crest + visor
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath(); ctx.arc(x, y - 14, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = a.hair;
+    ctx.beginPath(); ctx.arc(x, y - 17, 7.2, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = inBriefing ? "#e879f9" : a.color;
+    ctx.fillRect(x - 5.5, y - 15, 11, 3.2);
+
+    // Status pill
+    ctx.font = "700 8px ui-monospace, monospace";
+    const lbl = inBriefing ? "briefing" : a.status;
+    const lw = ctx.measureText(lbl).width + 7;
+    ctx.fillStyle = "rgba(5, 9, 18, 0.92)";
+    ctx.strokeStyle = inBriefing ? "#e879f9" : a.color;
+    ctx.lineWidth = 1;
+    ctx.fillRect(x - lw / 2, y - 38, lw, 11);
+    ctx.strokeRect(x - lw / 2, y - 38, lw, 11);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(lbl, x - lw / 2 + 3.5, y - 30);
+
+    // Name tag
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 9.5px Inter, sans-serif";
+    const nw = ctx.measureText(a.name).width;
+    ctx.fillText(a.name, x - nw / 2, y + 28);
+    ctx.restore();
+  });
+
+  requestAnimationFrame(drawOffice);
+}
+
+function render() {
+  const st = stores[activeMarket], cfg = MARKETS[activeMarket];
+  const mkt = activeMarket === "stocks" ? getUsSession().state : "24/7";
+  const dd = st.peakEquity ? ((st.peakEquity - st.equity) / st.peakEquity) * 100 : 0;
+
+  document.getElementById("sel-market").value = activeMarket;
+  const pill = document.getElementById("pill-state");
+  pill.textContent = st.running ? "LIVE" : "STOPPED";
+  pill.className = `tag ${st.running ? "live" : "stop"}`;
+  document.getElementById("pill-mkt").textContent = `${cfg.label} • ${mkt}`;
+  document.getElementById("btn-start").classList.toggle("is-active", st.running);
+  document.getElementById("btn-stop").classList.toggle("is-active", !st.running);
+  document.getElementById("dd-view-label").textContent = VIEW_LABELS[activeTab] || "Office";
+
+  document.getElementById("k-eq").textContent = "$" + st.equity.toFixed(2);
+  document.getElementById("k-cash").textContent = "$" + st.cash.toFixed(2);
+  document.getElementById("k-res").textContent = "$" + st.treasuryReserve.toFixed(2);
+  document.getElementById("k-dd").textContent = "-" + dd.toFixed(2) + "%";
+  document.getElementById("k-veto").textContent = st.vetoes.length;
+  document.getElementById("sync-label").textContent = `${mkt} • ${new Date().toLocaleTimeString()}`;
+
+  document.getElementById("roster-list").innerHTML = AGENTS.map(a => `
+    <button type="button" class="agent-row ${a.id === selectedAgent ? "active" : ""}" data-agent="${a.id}">
+      <span class="sigil" style="color:${a.color}">${a.code}</span>
+      <span class="agent-info">
+        <span class="agent-top"><span>${a.name}</span><span class="muted" style="font-size:9px;">${a.role}</span></span>
+        <span class="agent-sub"><span class="status-dot ${a.status}">${a.status}</span><span>${a.zone}</span></span>
+      </span>
+    </button>`).join("");
+
+  ["office", "market", "research", "council", "ledger"].forEach(t => {
+    document.getElementById(`view-${t}`).hidden = activeTab !== t;
+  });
+  document.querySelectorAll("#dd-views-menu .dd-item").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+
+  const priceRows = cfg.assets.map(a => {
+    const px = lastPx(activeMarket, a.symbol), pos = st.positions[a.symbol];
+    const pnl = pos ? (px - pos.entry) * pos.qty : null;
+    return { a, px, pos, pnl };
+  });
+  document.getElementById("office-prices").innerHTML = priceRows.map(({ a, px, pos, pnl }) =>
+    `<tr><td><strong>${a.symbol}</strong></td><td>$${px.toFixed(2)}</td><td>${pos ? pos.qty.toFixed(4) : "—"}</td><td class="${pnl === null ? "muted" : pnl >= 0 ? "green" : "red"}">${pnl === null ? "—" : (pnl >= 0 ? "+" : "") + "$" + pnl.toFixed(2)}</td><td class="muted">${pos ? `$${pos.sl.toFixed(0)}/$${pos.tp.toFixed(0)}` : "—"}</td></tr>`
+  ).join("");
+  document.getElementById("market-prices").innerHTML = priceRows.map(({ a, px, pos, pnl }) =>
+    `<tr><td><strong>${a.symbol}</strong></td><td>$${px.toFixed(2)}</td><td>${pos ? pos.qty.toFixed(4) : "—"}</td><td>${pos ? "$" + pos.entry.toFixed(2) : "—"}</td><td class="${pnl === null ? "muted" : pnl >= 0 ? "green" : "red"}">${pnl === null ? "—" : "$" + pnl.toFixed(2)}</td><td>${pos ? `$${pos.sl.toFixed(2)}/$${pos.tp.toFixed(2)}` : "—"}</td></tr>`
+  ).join("");
+
+  const edges = st.researchEdges || [];
+  const edgeHtml = edges.map(e =>
+    `<div class="edge-card"><div style="display:flex;justify-content:space-between;font-size:11px;"><strong class="emerald">${e.title}</strong><span class="tag cyan">${e.score}</span></div><div class="muted" style="font-size:10.5px;">${e.detail}</div></div>`
+  ).join("");
+  document.getElementById("office-research").innerHTML = edges.slice(0, 2).map(e =>
+    `<div class="edge-card"><div style="display:flex;justify-content:space-between;font-size:11px;"><strong class="emerald">${e.title}</strong><span class="tag cyan">${e.score}</span></div><div class="muted" style="font-size:10px;">${e.detail}</div></div>`
+  ).join("");
+  document.getElementById("research-grid").innerHTML = edgeHtml;
+
+  document.getElementById("market-scout").innerHTML = (stores.stocks.scout || []).map(r =>
+    `<tr><td><strong>${r.sym}</strong></td><td class="muted">${r.thesis}</td><td class="green">${r.score}/100</td><td>${r.rsi}</td><td class="cyan">+${r.edge}%</td><td><button type="button" data-add="${r.sym}" style="height:22px;padding:0 7px;font-size:10px;">+ Add</button></td></tr>`
+  ).join("");
+
+  const o = st.telemetry.oracle || { score: 70, stance: "HOLD_CASH", advice: "Be patient. Wait for fat pitches inside your circle of competence." };
+  document.getElementById("oracle-badge").textContent = `${o.score}/100 • ${o.stance}`;
+  document.getElementById("oracle-quote").textContent = `“${o.advice}”`;
+  document.getElementById("council-grid").innerHTML = Object.values(st.telemetry.council || {}).map(c =>
+    `<div class="desk-card"><strong>${c.name}</strong><span class="cyan" style="font-size:11px;font-weight:700;">${c.vote}</span></div>`
+  ).join("");
+  document.getElementById("briefing-log").innerHTML = (st.briefingHistory || []).map(b =>
+    `<div class="desk-card" style="border-color:rgba(232,121,249,0.3);"><div><strong class="purple">${b.consensus}</strong> <span class="muted">• ${new Date(b.ts).toLocaleTimeString()} (${b.reason})</span></div><div class="muted">${b.note}</div></div>`
+  ).join("") || `<div class="muted">No Briefing Room huddles yet.</div>`;
+
+  document.getElementById("ledger-body").innerHTML = st.ledger.slice(0, 40).map(r =>
+    `<tr><td>${new Date(r.ts).toLocaleTimeString()}</td><td>${r.sym}</td><td>${r.side}</td><td>$${r.fill.toFixed(2)}</td><td>$${r.fee.toFixed(3)}</td><td class="${r.pnl >= 0 ? "green" : "red"}">$${r.pnl.toFixed(2)}</td><td>${r.reason}</td></tr>`
+  ).join("");
+}
+
+function openModal(tag, title, desc, code = "") {
+  document.getElementById("info-tag").textContent = tag;
+  document.getElementById("info-title").textContent = title;
+  document.getElementById("info-desc").textContent = desc;
+  const c = document.getElementById("info-code");
+  if (code) { c.textContent = code; c.hidden = false; } else c.hidden = true;
+  document.getElementById("info-backdrop").hidden = false;
+}
+
+function runAction(act) {
+  if (act === "brief") triggerBriefingHuddle("MANUAL");
+  else if (act === "research") runResearchScan(activeMarket);
+  else if (act === "scout") runScout();
+  else if (act === "csv") {
+    const rows = ["ts,sym,side,fill,fee,pnl,reason", ...stores[activeMarket].ledger.map(r => [r.ts,r.sym,r.side,r.fill,r.fee,r.pnl,r.reason].join(","))];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = `astra-${activeMarket}.csv`; a.click();
+  } else if (act === "reset") {
+    stores[activeMarket] = freshStore(activeMarket); save(activeMarket); render(); logLine("Ledger reset to $100.", "t-warn");
+  }
+}
+
+function closeDropdowns() {
+  document.getElementById("dd-views-menu").hidden = true;
+  document.getElementById("dd-tools-menu").hidden = true;
+}
+
+document.getElementById("dd-views-btn").onclick = e => {
+  e.stopPropagation();
+  const m = document.getElementById("dd-views-menu");
+  const open = m.hidden; closeDropdowns(); m.hidden = !open;
+};
+document.getElementById("dd-tools-btn").onclick = e => {
+  e.stopPropagation();
+  const m = document.getElementById("dd-tools-menu");
+  const open = m.hidden; closeDropdowns(); m.hidden = !open;
+};
+document.addEventListener("click", e => {
+  if (!e.target.closest(".dd")) closeDropdowns();
+
+  const tabBtn = e.target.closest("#dd-views-menu [data-tab]");
+  if (tabBtn) {
+    activeTab = tabBtn.dataset.tab;
+    closeDropdowns();
+    render();
+    if (activeTab === "office") requestAnimationFrame(drawOffice);
+    return;
+  }
+  const actBtn = e.target.closest("[data-action]");
+  if (actBtn) { runAction(actBtn.dataset.action); closeDropdowns(); return; }
+
+  const ag = e.target.closest("[data-agent]");
+  if (ag) {
+    selectedAgent = ag.dataset.agent;
+    const obj = AGENTS.find(x => x.id === selectedAgent);
+    if (obj) openModal(obj.role.toUpperCase(), obj.name, obj.desc, `Suite: ${obj.zone.toUpperCase()} • Status: ${obj.status.toUpperCase()}`);
+    render(); return;
+  }
+  const kp = e.target.closest("[data-info]");
+  if (kp) { const spec = KPI_SPECS[kp.dataset.info]; if (spec) openModal(spec.tag, spec.title, spec.desc, spec.code); return; }
+
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const sym = add.dataset.add;
+    if (!MARKETS.stocks.assets.some(a => a.symbol === sym)) {
+      MARKETS.stocks.assets.push({ symbol: sym, base: 150 });
+      stores.stocks.history[sym] = [150];
+      logLine(`Added ${sym} to equity desk.`, "t-ok");
+      render();
+    }
+  }
+});
+
+document.getElementById("office-canvas").addEventListener("click", e => {
+  const r = e.target.getBoundingClientRect();
+  const rx = (e.clientX - r.left) / r.width, ry = (e.clientY - r.top) / r.height;
+  const hit = AGENTS.find(a => Math.hypot(rx - a.x, ry - a.y) < 0.065);
+  if (hit) {
+    selectedAgent = hit.id;
+    openModal(hit.role.toUpperCase(), hit.name, hit.desc, `Suite: ${hit.zone.toUpperCase()} • Status: ${hit.status.toUpperCase()}`);
+    render();
+  }
+});
+
+document.querySelectorAll(".chip").forEach(btn => {
+  btn.onclick = () => {
+    activeZone = btn.dataset.zone;
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+  };
+});
+
+async function startEngine(m) {
+  stores[m].running = true; save(m);
+  clearInterval(loopTimer);
+  loopTimer = setInterval(async () => runTick(m, await fetchSnaps(m)), 30000);
+  logLine(`Engine LIVE (${MARKETS[m].label})`, "t-ok");
+  render();
+  runTick(m, await fetchSnaps(m));
+}
+function stopEngine(m) {
+  stores[m].running = false; save(m);
+  clearInterval(loopTimer); loopTimer = null;
+  logLine(`Engine STOPPED (${MARKETS[m].label})`, "t-warn");
+  render();
+}
+
+document.getElementById("info-close").onclick = () => document.getElementById("info-backdrop").hidden = true;
+document.getElementById("sel-market").onchange = e => { activeMarket = e.target.value; render(); };
+document.getElementById("finnhub-key").onchange = e => { stores.stocks.finnhubKey = e.target.value.trim(); save("stocks"); };
+document.getElementById("auto-open").onchange = e => { stores.stocks.autoMarketOpen = e.target.checked; save("stocks"); };
+document.getElementById("btn-start").onclick = () => startEngine(activeMarket);
+document.getElementById("btn-stop").onclick = () => stopEngine(activeMarket);
+document.getElementById("btn-tick").onclick = async () => runTick(activeMarket, await fetchSnaps(activeMarket));
+document.getElementById("term-form").onsubmit = e => {
+  e.preventDefault();
+  const cmd = document.getElementById("term-input").value.trim().toLowerCase();
+  document.getElementById("term-input").value = "";
+  if (cmd === "start") startEngine(activeMarket);
+  else if (cmd === "stop") stopEngine(activeMarket);
+  else if (cmd === "tick") fetchSnaps(activeMarket).then(s => runTick(activeMarket, s));
+  else if (cmd === "brief") triggerBriefingHuddle("TERMINAL");
+  else if (cmd === "research") runResearchScan(activeMarket);
+  else if (cmd === "scan") runScout();
+  else if (cmd === "clear") document.getElementById("term-log").innerHTML = "";
+  else logLine("Commands: start | stop | tick | brief | research | scan | clear", "t-info");
+};
+
+setInterval(() => {
+  document.getElementById("term-clock").textContent = new Date().toLocaleTimeString();
+  const remaining = nextBriefingTs - Date.now();
+  const inBrief = Date.now() < briefingActiveUntil;
+  const cd = inBrief ? "ACTIVE" : fmtCountdown(remaining);
+  document.getElementById("pill-brief").textContent = inBrief ? "BRIEFING LIVE" : `SYNC ${cd}`;
+  document.getElementById("k-sync").textContent = cd;
+  document.getElementById("brief-banner").textContent = inBrief
+    ? "All 8 characters are comparing signals in the Briefing Room…"
+    : `Next Briefing Room huddle in ${cd}`;
+  if (remaining <= 0) triggerBriefingHuddle("SCHEDULED_5M");
+}, 1000);
+
+setInterval(() => {
+  const st = stores.stocks;
+  if (st.autoMarketOpen && getUsSession().state === "OPEN" && !st.running) {
+    activeMarket = "stocks";
+    startEngine("stocks");
+  }
+}, 15000);
+
+runScout();
+runResearchScan(activeMarket);
+logLine("ASTRA × GROK v12 Agent Office online.", "t-info");
+render();
+requestAnimationFrame(drawOffice);
+</script>
+</body>
+</html>
