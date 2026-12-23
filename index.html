@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASTRA × GROK — Paper Trading & Agent Command</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #080c14;
@@ -36,17 +38,49 @@
     button {
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
       padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
-    button.start { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    button.stop { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    button.start {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    button.start.is-active {
+      background: rgba(34, 197, 94, 0.34);
+      border-color: #4ade80;
+      color: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35), 0 0 18px rgba(34, 197, 94, 0.45);
+      transform: translateY(-1px);
+    }
+    button.stop {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    button.stop.is-active {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: #f87171;
+      color: #fef2f2;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35), 0 0 18px rgba(239, 68, 68, 0.4);
+      transform: translateY(-1px);
+    }
+    button.is-dimmed {
+      opacity: 0.55;
+      box-shadow: none;
+    }
     .tabs { display: flex; gap: 8px; overflow-x: auto; }
     .tab-btn.active { border-color: var(--blue); color: var(--blue); background: rgba(56, 189, 248, 0.12); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .kpi {
       padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
     }
+    .kpi.is-running {
+      border-color: rgba(34, 197, 94, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.2);
+    }
     .kpi span { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .kpi strong { font-size: 18px; margin-top: 4px; display: block; }
+    .kpi strong { font-size: 18px; margin-top: 4px; display: block; font-variant-numeric: tabular-nums; }
+    .kpi small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .card {
       padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
     }
@@ -88,8 +122,8 @@
       <p>Paper trading while open • 30s monitor • 3% SL / 5% TP • 5% trade / 25% exposure</p>
     </div>
     <div class="controls">
-      <button id="btn-start" class="start">START</button>
-      <button id="btn-stop" class="stop">STOP</button>
+      <button id="btn-start" class="start" aria-pressed="false">START</button>
+      <button id="btn-stop" class="stop is-active" aria-pressed="true">STOP</button>
       <button id="btn-tick">Run 1 Tick</button>
       <button id="btn-csv">Export CSV</button>
     </div>
@@ -104,11 +138,15 @@
   <!-- TERMINAL TAB -->
   <section id="tab-terminal" class="panel">
     <div class="kpis" style="margin-bottom:12px;">
-      <div class="kpi"><span>Equity</span><strong id="k-eq">$100.00</strong></div>
-      <div class="kpi"><span>Cash</span><strong id="k-cash">$100.00</strong></div>
-      <div class="kpi"><span>Max Drawdown</span><strong id="k-dd" class="amber">0.00%</strong></div>
-      <div class="kpi"><span>Governor Vetoes</span><strong id="k-vetoes">0</strong></div>
-      <div class="kpi"><span>Status</span><strong id="k-status" class="muted">STOPPED</strong></div>
+      <div class="kpi"><span>Equity</span><strong id="k-eq">$100.00</strong><small>Base $100.00</small></div>
+      <div class="kpi"><span>Cash</span><strong id="k-cash">$100.00</strong><small>Available</small></div>
+      <div class="kpi"><span>Max Drawdown</span><strong id="k-dd" class="amber">0.00%</strong><small>Peak-to-trough</small></div>
+      <div class="kpi"><span>Governor Vetoes</span><strong id="k-vetoes">0</strong><small>Hard cap blocks</small></div>
+      <div class="kpi" id="kpi-status">
+        <span>Status</span>
+        <strong id="k-status" class="red">STOPPED</strong>
+        <small id="k-runtime">Runtime: 00:00</small>
+      </div>
     </div>
 
     <div class="card">
@@ -187,6 +225,8 @@ function freshState() {
   ASSETS.forEach(a => history[a.symbol] = [a.base]);
   return {
     running: false,
+    runStartedAt: null,
+    accumulatedRunMs: 0,
     cash: POLICY.startingBalance,
     equity: POLICY.startingBalance,
     peakEquity: POLICY.startingBalance,
@@ -203,7 +243,8 @@ function freshState() {
 }
 
 let state = loadState();
-let timer = null;
+let tickTimer = null;
+let clockTimer = null;
 let hoverIndex = null;
 
 function loadState() {
@@ -213,6 +254,20 @@ function loadState() {
   } catch { return freshState(); }
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function currentRunMs() {
+  const activeMs = state.running && state.runStartedAt ? Math.max(0, Date.now() - state.runStartedAt) : 0;
+  return (state.accumulatedRunMs || 0) + activeMs;
+}
+
+function formatDuration(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 async function fetchPrices() {
   try {
@@ -256,7 +311,6 @@ function runTick(snapshots) {
     prices[s.symbol] = s.price;
   });
 
-  // 1. Execution Simulator manages open positions & trailing stops
   for (const [sym, pos] of Object.entries(state.positions)) {
     const px = prices[sym];
     if (!px) continue;
@@ -278,7 +332,6 @@ function runTick(snapshots) {
     }
   }
 
-  // 2. Agent pipeline per asset
   const off = new Set(state.disabled);
   for (const snap of snapshots) {
     const sym = snap.symbol;
@@ -305,7 +358,6 @@ function runTick(snapshots) {
     const wantBuy = trendUp && risk === "LOW" && bull > bear + 0.08 && conf >= POLICY.minConfidence;
     if (!wantBuy) continue;
 
-    // 3. Hard-coded Risk Governor
     const openNotional = Object.values(state.positions).reduce((s, p) => s + p.notional, 0);
     const dd = (state.dayStartEquity - state.equity) / state.dayStartEquity;
     let veto = null;
@@ -374,7 +426,6 @@ function drawChart() {
   const maxV = Math.max(...vals) * 1.005;
   const span = Math.max(0.01, maxV - minV);
 
-  // Grid & Y labels
   ctx.strokeStyle = "rgba(148,163,184,0.14)";
   ctx.fillStyle = "#94a3b8";
   ctx.font = "11px sans-serif";
@@ -385,7 +436,6 @@ function drawChart() {
     ctx.fillText("$" + v.toFixed(2), 6, y + 4);
   }
 
-  // Equity line
   ctx.beginPath();
   pts.forEach((p, i) => {
     const x = pad.l + (plotW * i) / (pts.length - 1);
@@ -396,7 +446,6 @@ function drawChart() {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Drawdown overlay bars
   const maxDd = Math.max(1, ...pts.map(p => p.dd));
   pts.forEach((p, i) => {
     const x = pad.l + (plotW * i) / (pts.length - 1);
@@ -405,7 +454,6 @@ function drawChart() {
     ctx.fillRect(x - 2, h - pad.b - bh, 4, bh);
   });
 
-  // Hover crosshair
   if (hoverIndex !== null && pts[hoverIndex]) {
     const p = pts[hoverIndex];
     const x = pad.l + (plotW * hoverIndex) / (pts.length - 1);
@@ -421,15 +469,37 @@ function drawChart() {
   }
 }
 
+function renderStatusOnly() {
+  const startBtn = document.getElementById("btn-start");
+  const stopBtn = document.getElementById("btn-stop");
+  const kpiStatus = document.getElementById("kpi-status");
+  const st = document.getElementById("k-status");
+  const rt = document.getElementById("k-runtime");
+
+  startBtn.classList.toggle("is-active", state.running);
+  startBtn.classList.toggle("is-dimmed", !state.running);
+  startBtn.setAttribute("aria-pressed", String(state.running));
+
+  stopBtn.classList.toggle("is-active", !state.running);
+  stopBtn.classList.toggle("is-dimmed", state.running);
+  stopBtn.setAttribute("aria-pressed", String(!state.running));
+
+  kpiStatus.classList.toggle("is-running", state.running);
+  st.textContent = state.running ? "RUNNING" : "STOPPED";
+  st.className = state.running ? "green" : "red";
+  rt.textContent = state.running
+    ? `Active for ${formatDuration(currentRunMs())} • 30s loop`
+    : `Paused at ${formatDuration(currentRunMs())}`;
+}
+
 function render() {
+  renderStatusOnly();
+
   const lastDd = state.curve[state.curve.length - 1]?.dd || 0;
   document.getElementById("k-eq").textContent = "$" + state.equity.toFixed(2);
   document.getElementById("k-cash").textContent = "$" + state.cash.toFixed(2);
   document.getElementById("k-dd").textContent = "-" + lastDd.toFixed(2) + "%";
   document.getElementById("k-vetoes").textContent = state.vetoes.length;
-  const st = document.getElementById("k-status");
-  st.textContent = state.running ? "RUNNING (30s)" : "STOPPED";
-  st.className = state.running ? "green" : "muted";
   document.getElementById("last-sync").textContent = "Updated " + new Date().toLocaleTimeString();
 
   document.getElementById("prices-body").innerHTML = ASSETS.map(a => {
@@ -497,7 +567,13 @@ function render() {
   drawChart();
 }
 
-// Tabs
+function startLoops() {
+  clearInterval(tickTimer);
+  clearInterval(clockTimer);
+  tickTimer = setInterval(stepOnce, 30000);
+  clockTimer = setInterval(renderStatusOnly, 1000);
+}
+
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
@@ -506,7 +582,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   });
 });
 
-// Agent toggles
 document.getElementById("agents-grid").addEventListener("change", e => {
   const id = e.target.dataset.toggle;
   if (!id) return;
@@ -515,27 +590,48 @@ document.getElementById("agents-grid").addEventListener("change", e => {
   saveState(); render();
 });
 
-// Controls
 async function stepOnce() { runTick(await fetchPrices()); }
 document.getElementById("btn-tick").onclick = stepOnce;
+
 document.getElementById("btn-start").onclick = () => {
   if (state.running) return;
-  state.running = true; saveState(); render(); stepOnce();
-  timer = setInterval(stepOnce, 30000);
+  state.running = true;
+  state.runStartedAt = Date.now();
+  saveState();
+  render();
+  startLoops();
+  stepOnce();
 };
+
 document.getElementById("btn-stop").onclick = () => {
-  state.running = false; clearInterval(timer); timer = null; saveState(); render();
+  if (!state.running) { renderStatusOnly(); return; }
+  state.accumulatedRunMs = currentRunMs();
+  state.runStartedAt = null;
+  state.running = false;
+  clearInterval(tickTimer);
+  clearInterval(clockTimer);
+  tickTimer = null;
+  clockTimer = null;
+  saveState();
+  render();
 };
+
 document.getElementById("btn-reset").onclick = () => {
-  clearInterval(timer); state = freshState(); saveState(); render();
+  clearInterval(tickTimer);
+  clearInterval(clockTimer);
+  tickTimer = null;
+  clockTimer = null;
+  state = freshState();
+  saveState();
+  render();
 };
+
 document.getElementById("btn-csv").onclick = () => {
   const rows = ["ts,sym,side,fill,fee,pnl,reason", ...state.ledger.map(r => [r.ts,r.sym,r.side,r.fill,r.fee,r.pnl,r.reason].join(","))];
   const blob = new Blob([rows.join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "astra-grok-ledger.csv"; a.click();
 };
 
-// Chart hover
 const chart = document.getElementById("equity-chart");
 chart.addEventListener("pointermove", e => {
   const rect = chart.getBoundingClientRect();
@@ -545,6 +641,14 @@ chart.addEventListener("pointermove", e => {
 });
 chart.addEventListener("pointerleave", () => { hoverIndex = null; drawChart(); });
 
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") renderStatusOnly();
+});
+
+if (state.running) {
+  if (!state.runStartedAt) state.runStartedAt = Date.now();
+  startLoops();
+}
 render();
 </script>
 </body>
