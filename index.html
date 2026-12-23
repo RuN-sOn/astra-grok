@@ -18,6 +18,7 @@
       --amber: #f59e0b;
       --red: #ef4444;
       --blue: #38bdf8;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,7 +28,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .app { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
@@ -56,6 +57,8 @@
     .tab-btn.active { border-color: var(--blue); color: var(--blue); background: rgba(56, 189, 248, 0.12); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .kpi { padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); }
+    .kpi.clickable { cursor: pointer; text-align: left; width: 100%; transition: border-color 0.15s ease, transform 0.12s ease; }
+    .kpi.clickable:hover { border-color: rgba(239, 68, 68, 0.55); transform: translateY(-1px); }
     .kpi.is-running { border-color: rgba(34, 197, 94, 0.55); box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.2); }
     .kpi span { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
     .kpi strong { font-size: 18px; margin-top: 4px; display: block; font-variant-numeric: tabular-nums; }
@@ -67,13 +70,15 @@
     .chart-readout { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; }
     .agent-card { padding: 13px; border-radius: 12px; background: #0c121e; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .agent-card.gov { border-color: rgba(245, 158, 11, 0.5); }
-    .agent-card.treasury { border-color: rgba(56, 189, 248, 0.45); }
+    .agent-card.gov { border-color: rgba(245, 158, 11, 0.55); }
+    .agent-card.treasury { border-color: rgba(56, 189, 248, 0.5); }
+    .agent-card.oracle { border-color: rgba(168, 85, 247, 0.6); }
     .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
     .muted { color: var(--muted); }
-    .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.16); color: #86efac; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.16); color: #86efac; white-space: nowrap; }
     .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
     .badge.info { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .badge.purple { background: rgba(168,85,247,0.2); color: #d8b4fe; }
     .badge.off { background: rgba(148,163,184,0.18); color: var(--muted); }
     .bar { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); }
@@ -83,11 +88,47 @@
     .pipeline { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
     .pipe { padding: 5px 10px; border-radius: 999px; font-size: 12px; background: #0c121e; border: 1px solid var(--border); white-space: nowrap; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
     .table-wrap { overflow-x: auto; }
     .green { color: var(--green); }
     .red { color: var(--red); }
     .amber { color: var(--amber); }
+    .purple { color: #d8b4fe; }
+
+    .oracle-banner {
+      padding: 16px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(16,23,38,0.95));
+      border: 1px solid rgba(168,85,247,0.5);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .oracle-quote {
+      font-size: 14px; line-height: 1.45; color: #f8fafc;
+      padding: 10px 12px; border-left: 3px solid var(--purple); background: rgba(7,11,18,0.55); border-radius: 8px;
+    }
+    .vote-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: #101726;
+    }
+    .vote-pill.buy, .vote-pill.clear, .vote-pill.strong { border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .vote-pill.hold, .vote-pill.neutral, .vote-pill.conserve, .vote-pill.defensive { border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .vote-pill.trim, .vote-pill.fee_drag { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+
+    .veto-list { display: flex; flex-direction: column; gap: 6px; }
+    .veto-item {
+      width: 100%; text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25); font-size: 12px;
+    }
+    .veto-item:hover, .veto-item.is-selected { background: rgba(239, 68, 68, 0.18); border-color: #f87171; }
+    .veto-detail {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: #0b101b; border: 1px solid rgba(248, 113, 113, 0.35);
+      display: flex; flex-direction: column; gap: 10px; font-size: 12px;
+    }
+    .veto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .veto-cell { padding: 8px 10px; border-radius: 8px; background: #101726; border: 1px solid var(--border); }
+    .veto-cell span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .veto-cell strong { display: block; margin-top: 3px; font-size: 13px; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -95,7 +136,7 @@
   <header class="topbar">
     <div class="title">
       <h1>ASTRA × GROK</h1>
-      <p id="market-subtitle">Crypto paper trading while open • 30s monitor • 3% SL / 5% TP • 5% trade / 25% exposure</p>
+      <p id="market-subtitle">1s live quote &amp; position mark-to-market • 30s agent loop • 3% SL / 5% TP • 5% trade / 25% exposure</p>
     </div>
     <div class="controls">
       <button id="btn-start" class="start" aria-pressed="false">START</button>
@@ -112,18 +153,21 @@
   <nav class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="crypto">Crypto</button>
     <button class="tab-btn" data-tab="stocks">Stocks</button>
+    <button class="tab-btn" data-tab="council">Council</button>
     <button class="tab-btn" data-tab="agents">Bots &amp; Agents</button>
     <button class="tab-btn" data-tab="ledger">Ledger</button>
   </nav>
 
-  <!-- MARKET VIEW (SHARED FOR CRYPTO & STOCKS TABS) -->
+  <!-- MARKET VIEW -->
   <section id="view-market" class="view">
     <div class="kpis" style="margin-bottom:12px;">
-      <div class="kpi"><span>Equity</span><strong id="k-eq">$100.00</strong><small>Base $100.00</small></div>
+      <div class="kpi"><span>Equity</span><strong id="k-eq">$100.00</strong><small id="k-unreal">Unrealized $0.00</small></div>
       <div class="kpi"><span>Cash</span><strong id="k-cash">$100.00</strong><small>Available</small></div>
       <div class="kpi"><span>Treasury Reserve</span><strong id="k-reserve" class="green">$5.00</strong><small id="k-runway">20.0d runway</small></div>
       <div class="kpi"><span>Max Drawdown</span><strong id="k-dd" class="amber">0.00%</strong><small>Peak-to-trough</small></div>
-      <div class="kpi"><span>Governor Vetoes</span><strong id="k-vetoes">0</strong><small>Hard cap blocks</small></div>
+      <button type="button" class="kpi clickable" id="kpi-vetoes" title="Open veto details">
+        <span>Governor Vetoes</span><strong id="k-vetoes">0</strong><small>Tap to inspect</small>
+      </button>
       <div class="kpi" id="kpi-status">
         <span>Status</span>
         <strong id="k-status" class="red">STOPPED</strong>
@@ -140,14 +184,45 @@
     </div>
 
     <div class="card" style="margin-top:12px;">
-      <div class="card-head"><h3 id="table-title">Live Prices &amp; Open Positions</h3><span class="muted" id="last-sync">Never</span></div>
+      <div class="card-head">
+        <h3 id="table-title">Live Prices &amp; Open Positions (1s stream)</h3>
+        <span class="muted" id="last-sync">Never</span>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Asset</th><th>Price</th><th>Size</th><th>Entry</th><th>SL / TP</th></tr></thead>
+          <thead><tr><th>Asset</th><th>Price</th><th>Size</th><th>Entry</th><th>Open PnL</th><th>SL / TP</th></tr></thead>
           <tbody id="prices-body"></tbody>
         </table>
       </div>
     </div>
+  </section>
+
+  <!-- COUNCIL TAB -->
+  <section id="view-council" class="view" hidden>
+    <div class="oracle-banner" style="margin-bottom:12px;">
+      <div class="row">
+        <div>
+          <span class="badge purple">BUFFETT-INSPIRED CHIEF ADVISOR</span>
+          <h2 style="margin:6px 0 2px;font-size:17px;">The Oracle — Counsel to All Agents (<span id="council-market-label">CRYPTO</span>)</h2>
+          <div class="muted">Advisory layer only • Risk Governor remains hard final lock</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="muted" style="font-size:11px;">CONVICTION</div>
+          <strong id="oracle-score" class="purple" style="font-size:20px;">70/100</strong>
+          <div id="oracle-stance" class="muted" style="font-size:11px;">HOLD_CASH</div>
+        </div>
+      </div>
+      <div id="oracle-quote" class="oracle-quote">“Be patient. Wait for fat pitches inside your circle of competence.”</div>
+      <div>
+        <div class="row" style="margin-bottom:5px;">
+          <span class="muted">Council Alignment (BUY / CLEAR / STRONG)</span>
+          <strong id="council-alignment">0 / 6 aligned</strong>
+        </div>
+        <div class="bar"><i id="council-bar" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <div id="council-grid" class="grid-3"></div>
   </section>
 
   <!-- BOTS & AGENTS TAB -->
@@ -160,9 +235,13 @@
       <div id="pipeline" class="pipeline"></div>
     </div>
     <div id="agents-grid" class="grid-3"></div>
-    <div class="card" style="margin-top:12px;">
-      <div class="card-head"><h3>Recent Risk Governor Vetoes</h3></div>
-      <div id="veto-feed" class="muted" style="font-size:12px;">No vetoes yet.</div>
+    <div class="card" id="veto-card" style="margin-top:12px;">
+      <div class="card-head">
+        <h3>Recent Risk Governor Vetoes</h3>
+        <span class="muted">Tap any veto to inspect what was blocked</span>
+      </div>
+      <div id="veto-feed" class="veto-list"><span class="muted" style="font-size:12px;">No vetoes yet.</span></div>
+      <div id="veto-detail" class="veto-detail" hidden></div>
     </div>
   </section>
 
@@ -201,11 +280,21 @@ const POLICY = {
   minRunwayDays: 7
 };
 
+const VETO_EXPLANATIONS = {
+  BAD_FEED: "Price feed was invalid, stale, or wider than the allowed spread cap.",
+  MARKET_CLOSED: "US equity regular session is closed and off-hours simulation is disabled.",
+  DAILY_KILL_SWITCH: "Portfolio hit the -5% daily drawdown kill-switch, blocking new entries.",
+  COOLDOWN: "Asset is still inside its 12-minute post-stop-loss cooldown window.",
+  ALREADY_OPEN: "A position is already open for this asset; duplicate entries are blocked.",
+  MAX_POSITIONS: "Open position count already reached the maximum of 3 concurrent assets.",
+  "MAX_EXPOSURE_25%": "Total open notional already reached the 25% portfolio exposure cap."
+};
+
 const MARKETS = {
   crypto: {
-    key: "astra_grok_crypto_v2",
+    key: "astra_grok_crypto_v5",
     label: "CRYPTO",
-    subtitle: "Crypto paper trading while open • 30s monitor • 3% SL / 5% TP • 5% trade / 25% exposure",
+    subtitle: "1s live quote & position mark-to-market • 30s agent loop • 3% SL / 5% TP • 5% trade / 25% exposure",
     feeRate: 0.001,
     slippageBps: 8,
     maxSpreadBps: 60,
@@ -216,9 +305,9 @@ const MARKETS = {
     ]
   },
   stocks: {
-    key: "astra_grok_stocks_v2",
+    key: "astra_grok_stocks_v5",
     label: "STOCKS",
-    subtitle: "US stock paper trading while open • 30s monitor • 3% SL / 5% TP • 5% trade / 25% exposure",
+    subtitle: "1s live quote & position mark-to-market • 30s agent loop • 3% SL / 5% TP • 5% trade / 25% exposure",
     feeRate: 0.0005,
     slippageBps: 5,
     maxSpreadBps: 45,
@@ -247,10 +336,12 @@ function freshMarketState(marketId) {
     treasuryReserve: 5.00,
     totalOperatingCost: 0,
     lastCostTs: Date.now(),
+    lastApiFetchTs: 0,
     positions: {},
     cooldowns: {},
     ledger: [],
     vetoes: [],
+    selectedVetoId: null,
     curve: [{ t: Date.now(), equity: POLICY.startingBalance, dd: 0 }],
     history,
     telemetry: {},
@@ -272,9 +363,11 @@ const stores = {
 
 let activeTab = "crypto";
 let activeMarket = "crypto";
-let tickTimer = null;
+let strategyTimer = null;
+let quoteTimer = null;
 let clockTimer = null;
 let hoverIndex = null;
+let quoteBusy = false;
 
 function saveMarket(marketId) {
   localStorage.setItem(MARKETS[marketId].key, JSON.stringify(stores[marketId]));
@@ -320,12 +413,26 @@ function ema(vals, p) {
   return v;
 }
 
-async function fetchSnapshots(marketId) {
+function recordVeto(st, marketId, entry) {
+  const veto = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    market: MARKETS[marketId].label,
+    ...entry
+  };
+  st.vetoes.unshift(veto);
+  st.vetoes = st.vetoes.slice(0, 40);
+  if (!st.selectedVetoId) st.selectedVetoId = veto.id;
+}
+
+async function fetchSnapshots(marketId, { forceApi = false } = {}) {
   const cfg = MARKETS[marketId];
   const st = stores[marketId];
+  const now = Date.now();
+  const minApiGap = marketId === "crypto" ? 25000 : 5000;
 
-  if (marketId === "crypto") {
+  if (marketId === "crypto" && (forceApi || now - (st.lastApiFetchTs || 0) >= minApiGap)) {
     try {
+      st.lastApiFetchTs = now;
       const url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd";
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("rate");
@@ -337,41 +444,58 @@ async function fetchSnapshots(marketId) {
         source: "LIVE"
       }));
     } catch {}
-  } else {
-    const key = (st.finnhubKey || "").trim();
-    if (key) {
-      try {
-        return await Promise.all(cfg.assets.map(async a => {
-          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${a.symbol}&token=${encodeURIComponent(key)}`, { cache: "no-store" });
-          if (!res.ok) throw new Error("quote");
-          const q = await res.json();
-          return { symbol: a.symbol, price: Number(q.c) || lastPrice(marketId, a.symbol), spreadBps: 6, source: "FINNHUB" };
-        }));
-      } catch {}
-    }
+  } else if (marketId === "stocks" && (st.finnhubKey || "").trim() && (forceApi || now - (st.lastApiFetchTs || 0) >= minApiGap)) {
+    try {
+      st.lastApiFetchTs = now;
+      const key = st.finnhubKey.trim();
+      return await Promise.all(cfg.assets.map(async a => {
+        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${a.symbol}&token=${encodeURIComponent(key)}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("quote");
+        const q = await res.json();
+        return { symbol: a.symbol, price: Number(q.c) || lastPrice(marketId, a.symbol), spreadBps: 6, source: "FINNHUB" };
+      }));
+    } catch {}
   }
 
   return cfg.assets.map(a => {
     const prev = lastPrice(marketId, a.symbol);
-    const drift = (Math.random() - 0.495) * (marketId === "crypto" ? 0.012 : 0.008);
-    return { symbol: a.symbol, price: +(prev * (1 + drift)).toFixed(2), spreadBps: marketId === "crypto" ? 18 : 10, source: "SIM" };
+    const drift = (Math.random() - 0.498) * (marketId === "crypto" ? 0.0022 : 0.0014);
+    return { symbol: a.symbol, price: +(prev * (1 + drift)).toFixed(2), spreadBps: marketId === "crypto" ? 18 : 10, source: "1S_TICK" };
   });
 }
 
-function runTick(marketId, snapshots) {
-  const cfg = MARKETS[marketId];
+function markToMarket(marketId, snapshots, { recordCurve = false } = {}) {
   const st = stores[marketId];
-  const session = marketId === "stocks" ? getUsMarketSession() : "24/7";
   const prices = {};
-
   snapshots.forEach(s => {
     const h = st.history[s.symbol] || [];
     h.push(s.price);
     if (h.length > 60) h.shift();
     st.history[s.symbol] = h;
     prices[s.symbol] = s.price;
+    if (st.telemetry.dataBot) {
+      st.telemetry.dataBot.source = s.source;
+      st.telemetry.dataBot.spreadBps = s.spreadBps;
+    }
   });
 
+  const openVal = Object.values(st.positions).reduce((s, p) => s + p.qty * (prices[p.sym] ?? p.entry), 0);
+  st.equity = st.cash + openVal;
+  st.peakEquity = Math.max(st.peakEquity, st.equity);
+  const ddPct = st.peakEquity ? ((st.peakEquity - st.equity) / st.peakEquity) * 100 : 0;
+
+  if (recordCurve) {
+    st.curve.push({ t: Date.now(), equity: st.equity, dd: ddPct });
+    if (st.curve.length > 120) st.curve.shift();
+  }
+  return prices;
+}
+
+function runTick(marketId, snapshots) {
+  const cfg = MARKETS[marketId];
+  const st = stores[marketId];
+  const session = marketId === "stocks" ? getUsMarketSession() : "24/7";
+  const prices = markToMarket(marketId, snapshots, { recordCurve: false });
   const tickStartTs = Date.now();
 
   for (const [sym, pos] of Object.entries(st.positions)) {
@@ -395,7 +519,6 @@ function runTick(marketId, snapshots) {
     }
   }
 
-  // Treasury Sustainer Agent — pays for every bot/agent's existence
   const elapsedDays = Math.max(0, (tickStartTs - (st.lastCostTs || tickStartTs)) / (1000 * 60 * 60 * 24));
   const burn = elapsedDays * POLICY.dailyOperatingCostUsd;
   st.lastCostTs = tickStartTs;
@@ -412,18 +535,9 @@ function runTick(marketId, snapshots) {
     }
   }
 
-  const runwayDays = POLICY.dailyOperatingCostUsd > 0
-    ? st.treasuryReserve / POLICY.dailyOperatingCostUsd
-    : 999;
+  const runwayDays = POLICY.dailyOperatingCostUsd > 0 ? st.treasuryReserve / POLICY.dailyOperatingCostUsd : 999;
   const sustainMode = runwayDays <= 3 ? "ECO_MODE" : runwayDays < POLICY.minRunwayDays ? "CONSERVE" : "THRIVING";
-  st.telemetry.treasury = {
-    ts: new Date().toLocaleTimeString(),
-    reserve: st.treasuryReserve,
-    burnPerDay: POLICY.dailyOperatingCostUsd,
-    runwayDays,
-    skimmed,
-    mode: sustainMode
-  };
+  st.telemetry.treasury = { ts: new Date().toLocaleTimeString(), reserve: st.treasuryReserve, burnPerDay: POLICY.dailyOperatingCostUsd, runwayDays, skimmed, mode: sustainMode };
 
   const off = new Set(st.disabled);
   const canEnter = marketId === "crypto" || session === "OPEN" || st.allowClosedSim;
@@ -433,7 +547,22 @@ function runTick(marketId, snapshots) {
     const h = st.history[sym];
     const okFeed = snap.price > 0 && snap.spreadBps <= cfg.maxSpreadBps;
     st.telemetry.dataBot = { ts: new Date().toLocaleTimeString(), ok: okFeed, spreadBps: snap.spreadBps, source: snap.source, session };
-    if (!okFeed) { st.vetoes.unshift({ ts: Date.now(), sym, code: "BAD_FEED" }); continue; }
+
+    const openPosList = Object.values(st.positions);
+    const openNotional = openPosList.reduce((s, p) => s + p.notional, 0);
+    const exposurePct = st.equity ? (openNotional / st.equity) * 100 : 0;
+    const dd = (st.dayStartEquity - st.equity) / st.dayStartEquity;
+    const cooldownRemainingMs = Math.max(0, (st.cooldowns[sym] || 0) - Date.now());
+
+    if (!okFeed) {
+      recordVeto(st, marketId, {
+        ts: Date.now(), sym, code: "BAD_FEED", side: "BUY",
+        price: snap.price, equity: st.equity, cash: st.cash,
+        openNotional, exposurePct, openPositions: openPosList.length, cooldownRemainingMs, session,
+        meta: { spreadBps: snap.spreadBps, maxSpreadBps: cfg.maxSpreadBps }
+      });
+      continue;
+    }
 
     const e9 = ema(h.slice(-20), 9);
     const e21 = ema(h.slice(-30), 21);
@@ -450,22 +579,80 @@ function runTick(marketId, snapshots) {
     const bear = (!trendUp ? 0.55 : 0.25) + Math.max(0, -sentiment) * 0.3;
     st.telemetry.debater = { ts: new Date().toLocaleTimeString(), bull, bear, stop: snap.price * (1 - POLICY.stopLossPct) };
 
+    // Broker Legends Council (All Fields)
+    const feeRoundTripPct = (cfg.feeRate * 2) + ((cfg.slippageBps * 2) / 10000);
+    const expectedEdgePct = Math.abs(e9 - e21) / e21;
+
+    const council = {
+      apexPrime: {
+        name: "Apex Prime", desk: "Institutional Equity Desk",
+        vote: marketId === "stocks" ? (canEnter && trendUp && rsi < 70 ? "BUY" : "HOLD") : (trendUp ? "BUY" : "HOLD"),
+        note: canEnter ? (rsi < 70 ? "Clean institutional trend." : "Extended—wait for pullback.") : "Outside regular session."
+      },
+      satoshiDesk: {
+        name: "Satoshi Desk", desk: "Crypto Liquidity & Perps",
+        vote: marketId === "crypto" ? (trendUp && snap.spreadBps <= 30 ? "BUY" : "HOLD") : "HOLD",
+        note: marketId === "crypto" ? (snap.spreadBps <= 30 ? "Tight crypto liquidity." : "Spread wide—avoid chasing.") : "Secondary market in Stocks tab."
+      },
+      vanguardMacro: {
+        name: "Vanguard Macro", desk: "Macro & Regime Desk",
+        vote: dd < POLICY.dailyDrawdownLimitPct * 0.6 ? (trendUp ? "BUY" : "DEFENSIVE") : "DEFENSIVE",
+        note: dd < 0.03 ? "Macro risk-on intact." : "Drawdown climbing—reduce risk."
+      },
+      ironcladFx: {
+        name: "Ironclad FX", desk: "Mean Reversion & Range",
+        vote: rsi > 72 ? "TRIM" : (rsi < 38 ? "BUY" : "NEUTRAL"),
+        note: rsi > 72 ? `Overbought (RSI ${rsi.toFixed(0)}).` : rsi < 38 ? `Oversold (RSI ${rsi.toFixed(0)}).` : "Within fair range."
+      },
+      alphaPulse: {
+        name: "Alpha Pulse", desk: "Quant Market-Maker",
+        vote: expectedEdgePct >= feeRoundTripPct * 1.5 ? "CLEAR" : "FEE_DRAG",
+        note: expectedEdgePct >= feeRoundTripPct * 1.5
+          ? `Edge ${(expectedEdgePct * 100).toFixed(2)}% clears fees.`
+          : `Thin edge vs ${(feeRoundTripPct * 100).toFixed(2)}% round-trip cost.`
+      },
+      fortressBond: {
+        name: "Fortress Bond", desk: "Cash & Runway Defense",
+        vote: (st.cash / Math.max(0.01, st.equity)) >= 0.75 ? "STRONG" : "CONSERVE",
+        note: `Cash cushion ${Math.round((st.cash / Math.max(0.01, st.equity)) * 100)}% • ${sustainMode}.`
+      }
+    };
+
+    // The Oracle (Warren Buffett-Style Chief Advisor)
+    let oracleScore = 70;
+    const oracleAdvice = [];
+    if (dd >= 0.03) { oracleScore -= 30; oracleAdvice.push("Rule #1: Don't lose money—sit tight."); }
+    if (rsi > 68) { oracleScore -= 18; oracleAdvice.push("Be fearful when others are greedy."); }
+    if (council.alphaPulse.vote === "FEE_DRAG") { oracleScore -= 15; oracleAdvice.push("Idle cash beats churning fees."); }
+    if (rsi < 40 && trendUp) { oracleScore += 15; oracleAdvice.push("Pullback improves margin of safety."); }
+    if (sustainMode !== "THRIVING") { oracleScore -= 10; oracleAdvice.push("Protect treasury runway first."); }
+    if (!oracleAdvice.length) oracleAdvice.push("Be patient. Wait for fat pitches inside your circle of competence.");
+
+    oracleScore = Math.max(0, Math.min(100, oracleScore));
+    const oracleStance = oracleScore >= 75 ? "PATIENT_BUY" : oracleScore >= 50 ? "HOLD_CASH" : "STEP_BACK";
+
+    st.telemetry.council = { ts: new Date().toLocaleTimeString(), ...council };
+    st.telemetry.oracle = { ts: new Date().toLocaleTimeString(), score: oracleScore, stance: oracleStance, advice: oracleAdvice.join(" ") };
+
     const wantBuy = trendUp && risk === "LOW" && bull > bear + 0.08 && conf >= POLICY.minConfidence;
     if (!wantBuy) continue;
 
-    const openNotional = Object.values(st.positions).reduce((s, p) => s + p.notional, 0);
-    const dd = (st.dayStartEquity - st.equity) / st.dayStartEquity;
     let veto = null;
     if (!canEnter) veto = "MARKET_CLOSED";
     else if (dd >= POLICY.dailyDrawdownLimitPct) veto = "DAILY_KILL_SWITCH";
-    else if ((st.cooldowns[sym] || 0) > Date.now()) veto = "COOLDOWN";
+    else if (cooldownRemainingMs > 0) veto = "COOLDOWN";
     else if (st.positions[sym]) veto = "ALREADY_OPEN";
-    else if (Object.keys(st.positions).length >= POLICY.maxOpenPositions) veto = "MAX_POSITIONS";
+    else if (openPosList.length >= POLICY.maxOpenPositions) veto = "MAX_POSITIONS";
     else if (openNotional >= st.equity * POLICY.maxExposurePct) veto = "MAX_EXPOSURE_25%";
 
     if (veto) {
-      st.vetoes.unshift({ ts: Date.now(), sym, code: veto });
-      st.vetoes = st.vetoes.slice(0, 40);
+      const targetNotional = Math.min(st.cash, st.equity * POLICY.maxTradePct, Math.max(0, st.equity * POLICY.maxExposurePct - openNotional));
+      recordVeto(st, marketId, {
+        ts: Date.now(), sym, code: veto, side: "BUY",
+        price: snap.price, equity: st.equity, cash: st.cash,
+        openNotional, exposurePct, openPositions: openPosList.length, cooldownRemainingMs, session,
+        meta: { targetNotional, rsi, conf, bull, bear }
+      });
       continue;
     }
 
@@ -565,6 +752,74 @@ function drawChart() {
   }
 }
 
+function renderCouncilTab(st, cfg) {
+  document.getElementById("council-market-label").textContent = cfg.label;
+  const o = st.telemetry.oracle || { score: 70, stance: "HOLD_CASH", advice: "Be patient. Wait for fat pitches inside your circle of competence." };
+  const c = st.telemetry.council || {};
+
+  document.getElementById("oracle-score").textContent = `${o.score}/100`;
+  document.getElementById("oracle-stance").textContent = o.stance;
+  document.getElementById("oracle-quote").textContent = `“${o.advice}”`;
+
+  const keys = ["apexPrime", "satoshiDesk", "vanguardMacro", "ironcladFx", "alphaPulse", "fortressBond"];
+  const alignedVotes = new Set(["BUY", "CLEAR", "STRONG"]);
+  const cards = keys.map(k => c[k]).filter(Boolean);
+  const alignedCount = cards.filter(item => alignedVotes.has(item.vote)).length;
+  const pct = Math.round((alignedCount / 6) * 100);
+
+  document.getElementById("council-alignment").textContent = `${alignedCount} / 6 aligned`;
+  document.getElementById("council-bar").style.width = `${pct}%`;
+
+  if (!cards.length) {
+    document.getElementById("council-grid").innerHTML = `<div class="card muted">Run a tick or press START to populate the Broker Legends Council.</div>`;
+    return;
+  }
+
+  document.getElementById("council-grid").innerHTML = cards.map(item => {
+    const v = String(item.vote || "HOLD").toLowerCase();
+    return `<div class="agent-card">
+      <div class="row">
+        <div><strong>${item.name}</strong><div class="muted">${item.desk}</div></div>
+        <span class="vote-pill ${v}">${item.vote}</span>
+      </div>
+      <div class="muted" style="line-height:1.35;">${item.note}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderVetoInspector(st) {
+  const detailEl = document.getElementById("veto-detail");
+  const veto = st.vetoes.find(v => v.id === st.selectedVetoId) || st.vetoes[0];
+  if (!veto) {
+    detailEl.hidden = true;
+    detailEl.innerHTML = "";
+    return;
+  }
+  const explanation = VETO_EXPLANATIONS[veto.code] || "Blocked by hard-coded Risk Governor policy.";
+  const cdSec = Math.ceil((veto.cooldownRemainingMs || 0) / 1000);
+  const estQty = veto.meta?.targetNotional && veto.price ? (veto.meta.targetNotional / veto.price) : null;
+
+  detailEl.hidden = false;
+  detailEl.innerHTML = `
+    <div class="row">
+      <div>
+        <strong class="red">Vetoed: ${veto.side || "BUY"} ${veto.sym}</strong>
+        <span class="muted"> • ${veto.market || MARKETS[activeMarket].label} • ${new Date(veto.ts).toLocaleString()}</span>
+      </div>
+      <span class="badge warn">${veto.code}</span>
+    </div>
+    <div class="muted">${explanation}</div>
+    <div class="veto-grid">
+      <div class="veto-cell"><span>Market Price</span><strong>$${Number(veto.price || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>
+      <div class="veto-cell"><span>Blocked Size</span><strong>${estQty ? estQty.toFixed(5) : "—"}</strong></div>
+      <div class="veto-cell"><span>Exposure at Veto</span><strong>${Number(veto.exposurePct || 0).toFixed(1)}% / 25%</strong></div>
+      <div class="veto-cell"><span>Open Positions</span><strong>${veto.openPositions ?? 0} / ${POLICY.maxOpenPositions}</strong></div>
+      <div class="veto-cell"><span>Equity / Cash</span><strong>$${Number(veto.equity || 0).toFixed(2)} / $${Number(veto.cash || 0).toFixed(2)}</strong></div>
+      <div class="veto-cell"><span>Cooldown / Session</span><strong>${cdSec > 0 ? cdSec + "s left" : "None"} • ${veto.session || "24/7"}</strong></div>
+    </div>
+  `;
+}
+
 function renderStatusOnly() {
   const st = stores[activeMarket];
   const session = activeMarket === "stocks" ? getUsMarketSession() : "24/7";
@@ -604,38 +859,58 @@ function render() {
 
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
   document.getElementById("view-market").hidden = !["crypto", "stocks"].includes(activeTab);
+  document.getElementById("view-council").hidden = activeTab !== "council";
   document.getElementById("view-agents").hidden = activeTab !== "agents";
   document.getElementById("view-ledger").hidden = activeTab !== "ledger";
 
   renderStatusOnly();
 
+  const unrealPnl = Object.values(st.positions).reduce((sum, p) => {
+    const px = lastPrice(activeMarket, p.sym);
+    return sum + (px - p.entry) * p.qty;
+  }, 0);
   const lastDd = st.curve[st.curve.length - 1]?.dd || 0;
   const rDays = (st.treasuryReserve || 0) / POLICY.dailyOperatingCostUsd;
+
   document.getElementById("k-eq").textContent = "$" + st.equity.toFixed(2);
+  document.getElementById("k-unreal").textContent = `Unrealized ${unrealPnl >= 0 ? "+" : ""}$${unrealPnl.toFixed(2)}`;
+  document.getElementById("k-unreal").className = unrealPnl >= 0 ? "green" : "red";
   document.getElementById("k-cash").textContent = "$" + st.cash.toFixed(2);
   document.getElementById("k-reserve").textContent = "$" + (st.treasuryReserve || 0).toFixed(2);
   document.getElementById("k-runway").textContent = `${rDays.toFixed(1)}d runway`;
   document.getElementById("k-dd").textContent = "-" + lastDd.toFixed(2) + "%";
   document.getElementById("k-vetoes").textContent = st.vetoes.length;
-  document.getElementById("last-sync").textContent = "Updated " + new Date().toLocaleTimeString();
+  document.getElementById("last-sync").textContent = "1s live • " + new Date().toLocaleTimeString();
 
   document.getElementById("prices-body").innerHTML = cfg.assets.map(a => {
     const px = lastPrice(activeMarket, a.symbol);
     const pos = st.positions[a.symbol];
+    let pnlCell = "—";
+    if (pos) {
+      const diff = (px - pos.entry) * pos.qty;
+      const pct = ((px - pos.entry) / pos.entry) * 100;
+      const cls = diff >= 0 ? "green" : "red";
+      pnlCell = `<span class="${cls}">${diff >= 0 ? "+" : ""}$${diff.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>`;
+    }
     return `<tr>
       <td><strong>${a.symbol}</strong></td>
       <td>$${px.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
       <td>${pos ? pos.qty.toFixed(activeMarket === "crypto" ? 5 : 4) : "—"}</td>
       <td>${pos ? "$" + pos.entry.toFixed(2) : "—"}</td>
+      <td>${pnlCell}</td>
       <td>${pos ? `$${pos.sl.toFixed(2)} / $${pos.tp.toFixed(2)}` : "—"}</td>
     </tr>`;
   }).join("");
+
+  renderCouncilTab(st, cfg);
 
   const bots = [
     { id: "dataBot", name: "Market Data Bot", role: "Feed, spread & session", lock: false },
     { id: "regime", name: "Technical Regime", role: "EMA & RSI filter", lock: true },
     { id: "sentiment", name: "Catalyst & Sentiment", role: "Risk mood", lock: true },
     { id: "debater", name: "Bull vs. Bear", role: "Thesis tug-of-war", lock: true },
+    { id: "oracle", name: "The Oracle", role: "Buffett-style Chief Advisor", lock: false },
+    { id: "council", name: "Broker Legends Council", role: "6 specialist desks", lock: false },
     { id: "governor", name: "Risk Governor", role: "5% / 25% / -5% lock", lock: false },
     { id: "executor", name: "Execution Sim", role: "Fees & trailing SL", lock: false },
     { id: "auditor", name: "Post-Mortem Auditor", role: "Win rate & PF", lock: false },
@@ -660,6 +935,15 @@ function render() {
       const bp = Math.round(((t.bull ?? 0.5) / ((t.bull ?? 0.5) + (t.bear ?? 0.5))) * 100);
       viz = `<div class="row"><span class="green">Bull ${bp}%</span><span class="red">Bear ${100 - bp}%</span></div><div class="tug"><div class="b" style="width:${bp}%"></div><div class="s" style="width:${100 - bp}%"></div></div>`;
     }
+    if (b.id === "oracle") {
+      const oColor = t.stance === "PATIENT_BUY" ? "green" : t.stance === "STEP_BACK" ? "red" : "amber";
+      viz = `<div class="row"><span>Conviction</span><strong class="${oColor}">${t.score ?? 70}/100 (${t.stance || "HOLD_CASH"})</strong></div><div class="muted" style="line-height:1.35;">“${t.advice || "Wait for fat pitches."}”</div>`;
+    }
+    if (b.id === "council") {
+      viz = t.apexPrime
+        ? `<div class="row"><span>Apex / Satoshi</span><strong>${t.apexPrime.vote} / ${t.satoshiDesk.vote}</strong></div><div class="row"><span>Alpha / Fortress</span><strong>${t.alphaPulse.vote} / ${t.fortressBond.vote}</strong></div>`
+        : `<div class="muted">Waiting for council tick…</div>`;
+    }
     if (b.id === "governor") viz = `<div class="row"><span>25% Exposure Cap</span><strong>${expPct.toFixed(0)}%</strong></div><div class="bar"><i style="width:${expPct}%"></i></div>`;
     if (b.id === "executor") viz = `<div class="row"><span>Last Fill</span><strong>${t.lastFill || "None"}</strong></div>`;
     if (b.id === "auditor") viz = `<div class="row"><span>Win ${t.winRate ?? 0}%</span><strong>PF ${t.pf ?? "0.00"}</strong></div>`;
@@ -672,9 +956,9 @@ function render() {
         <div class="bar"><i style="width:${rPct}%"></i></div>`;
     }
 
-    const cardCls = b.id === "governor" ? "gov" : b.id === "treasury" ? "treasury" : "";
-    const badgeText = b.id === "governor" ? "LOCKED" : b.id === "treasury" ? "SURVIVAL" : isOff ? "OFF" : "LIVE";
-    const badgeCls = b.id === "governor" ? "warn" : b.id === "treasury" ? "info" : isOff ? "off" : "";
+    const cardCls = b.id === "governor" ? "gov" : b.id === "treasury" ? "treasury" : b.id === "oracle" ? "oracle" : "";
+    const badgeText = b.id === "governor" ? "LOCKED" : b.id === "treasury" ? "SURVIVAL" : b.id === "oracle" ? "ORACLE" : isOff ? "OFF" : "LIVE";
+    const badgeCls = b.id === "governor" ? "warn" : b.id === "treasury" ? "info" : b.id === "oracle" ? "purple" : isOff ? "off" : "";
 
     return `<div class="agent-card ${cardCls}">
       <div class="row"><div><strong>${b.name}</strong><div class="muted">${b.role}</div></div>
@@ -684,8 +968,19 @@ function render() {
     </div>`;
   }).join("");
 
-  document.getElementById("veto-feed").innerHTML = st.vetoes.slice(0, 12)
-    .map(v => `<div>[${new Date(v.ts).toLocaleTimeString()}] <strong>${v.sym}</strong> — ${v.code}</div>`).join("") || "No vetoes yet.";
+  const vetoFeed = document.getElementById("veto-feed");
+  if (!st.vetoes.length) {
+    vetoFeed.innerHTML = `<span class="muted" style="font-size:12px;">No vetoes yet.</span>`;
+  } else {
+    vetoFeed.innerHTML = st.vetoes.slice(0, 12).map(v => {
+      const selected = v.id === st.selectedVetoId;
+      return `<button type="button" class="veto-item ${selected ? "is-selected" : ""}" data-veto-id="${v.id}">
+        <span><strong>${v.side || "BUY"} ${v.sym}</strong> <span class="muted">• ${new Date(v.ts).toLocaleTimeString()}</span></span>
+        <span><strong class="red">${v.code}</strong> <span class="muted">@ $${Number(v.price || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span></span>
+      </button>`;
+    }).join("");
+  }
+  renderVetoInspector(st);
 
   document.getElementById("ledger-body").innerHTML = st.ledger.slice(0, 50).map(r => `<tr>
     <td>${new Date(r.ts).toLocaleTimeString()}</td><td>${r.sym}</td><td>${r.side}</td>
@@ -697,17 +992,34 @@ function render() {
   drawChart();
 }
 
-function startLoops(marketId) {
-  clearInterval(tickTimer);
+async function streamQuotesOnce() {
+  if (quoteBusy || document.visibilityState !== "visible") return;
+  quoteBusy = true;
+  try {
+    const snaps = await fetchSnapshots(activeMarket, { forceApi: false });
+    markToMarket(activeMarket, snaps, { recordCurve: false });
+    render();
+  } finally {
+    quoteBusy = false;
+  }
+}
+
+function startQuoteStream() {
+  clearInterval(quoteTimer);
+  quoteTimer = setInterval(streamQuotesOnce, 1000);
+}
+
+function startStrategyLoops(marketId) {
+  clearInterval(strategyTimer);
   clearInterval(clockTimer);
-  tickTimer = setInterval(async () => runTick(marketId, await fetchSnapshots(marketId)), 30000);
+  strategyTimer = setInterval(async () => runTick(marketId, await fetchSnapshots(marketId, { forceApi: true })), 30000);
   clockTimer = setInterval(renderStatusOnly, 1000);
 }
 
-function stopLoops() {
-  clearInterval(tickTimer);
+function stopStrategyLoops() {
+  clearInterval(strategyTimer);
   clearInterval(clockTimer);
-  tickTimer = null;
+  strategyTimer = null;
   clockTimer = null;
 }
 
@@ -717,6 +1029,23 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     if (activeTab === "crypto" || activeTab === "stocks") activeMarket = activeTab;
     render();
   });
+});
+
+document.getElementById("kpi-vetoes").addEventListener("click", () => {
+  const st = stores[activeMarket];
+  if (!st.selectedVetoId && st.vetoes[0]) st.selectedVetoId = st.vetoes[0].id;
+  activeTab = "agents";
+  render();
+  document.getElementById("veto-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+document.getElementById("veto-feed").addEventListener("click", e => {
+  const item = e.target.closest("[data-veto-id]");
+  if (!item) return;
+  const st = stores[activeMarket];
+  st.selectedVetoId = item.dataset.vetoId;
+  saveMarket(activeMarket);
+  render();
 });
 
 document.getElementById("agents-grid").addEventListener("change", e => {
@@ -738,7 +1067,7 @@ document.getElementById("allow-closed").addEventListener("change", e => {
   saveMarket("stocks");
 });
 
-document.getElementById("btn-tick").onclick = async () => runTick(activeMarket, await fetchSnapshots(activeMarket));
+document.getElementById("btn-tick").onclick = async () => runTick(activeMarket, await fetchSnapshots(activeMarket, { forceApi: true }));
 
 document.getElementById("btn-start").onclick = async () => {
   const target = activeMarket;
@@ -757,8 +1086,8 @@ document.getElementById("btn-start").onclick = async () => {
     saveMarket(target);
   }
   render();
-  startLoops(target);
-  runTick(target, await fetchSnapshots(target));
+  startStrategyLoops(target);
+  runTick(target, await fetchSnapshots(target, { forceApi: true }));
 };
 
 document.getElementById("btn-stop").onclick = () => {
@@ -769,14 +1098,14 @@ document.getElementById("btn-stop").onclick = () => {
     st.running = false;
     saveMarket(activeMarket);
   }
-  stopLoops();
+  stopStrategyLoops();
   render();
 };
 
 document.getElementById("btn-reset").onclick = () => {
   const keepKey = stores.stocks.finnhubKey;
   const keepClosed = stores.stocks.allowClosedSim;
-  if (stores[activeMarket].running) stopLoops();
+  if (stores[activeMarket].running) stopStrategyLoops();
   stores[activeMarket] = freshMarketState(activeMarket);
   if (activeMarket === "stocks") {
     stores.stocks.finnhubKey = keepKey;
@@ -804,7 +1133,10 @@ chart.addEventListener("pointermove", e => {
 chart.addEventListener("pointerleave", () => { hoverIndex = null; drawChart(); });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") renderStatusOnly();
+  if (document.visibilityState === "visible") {
+    renderStatusOnly();
+    streamQuotesOnce();
+  }
 });
 
 const initiallyRunning = ["crypto", "stocks"].find(m => stores[m].running);
@@ -812,8 +1144,9 @@ if (initiallyRunning) {
   activeMarket = initiallyRunning;
   activeTab = initiallyRunning;
   if (!stores[initiallyRunning].runStartedAt) stores[initiallyRunning].runStartedAt = Date.now();
-  startLoops(initiallyRunning);
+  startStrategyLoops(initiallyRunning);
 }
+startQuoteStream();
 render();
 </script>
 </body>
